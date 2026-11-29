@@ -173,7 +173,7 @@ No emojis anywhere in the UI or content: not in titles, buttons, labels or level
 
 Main screens:
 
-1. Learn page (level select): two columns, not a map or graph. The left column lists each section in order with its progress bar, then its topics; each topic shows its name, its mastery (Mastered / Mastered with assistance / In progress / Not started) and its completion percentage, coloured from the normal text colour at 0% through yellow to green at 100%. Clicking a topic shows, in the right column, the topic's summary, the commands it needs (from the lesson's cheatsheet) and one line per task (lesson or practice level) with its name, its status (Completed / Not started) and a Start button. The page opens on the first unfinished topic. On narrow screens the columns stack and selecting a topic scrolls to its details.
+1. Learn page (level select): two columns, not a map or graph. The left column lists each section in order with its progress bar, then its topics; each topic shows its name and a "completed / total" count of its tasks (lesson plus practice levels), grey when none are done, yellow when some are, green when all are. No status words ("Not started", "In progress", "Mastered") are shown for topics; mastery is still recorded (Section 6) but not displayed. Clicking a topic shows, in the right column, the topic's summary, the commands it needs (from the lesson's cheatsheet) and one line per task (lesson or practice level) with its name, its status (Completed / Not started) and a Start button. The page opens on the first unfinished topic. On narrow screens the columns stack and selecting a topic scrolls to its details.
 2. Level/play screen: an objective banner; an always-visible "Commands" section holding a two-column table (Command, What it does) of the lesson's cheatsheet, the same table the Learn page shows for the topic (no toggle button); the terminal input/output area; the commit-graph visualization; a working-directory/staging-area view; a file editor panel; a Reset Level button; a hint button (hidden-by-default on variations, always visible on main levels); and, on variations, no Commands section at all.
 3. Free Play (sandbox) screen: an open repo with the full command set unlocked, no objective, no grading, just a place to experiment. Reachable from the Learn page, separate from the level progression.
 
@@ -263,7 +263,7 @@ These are intentionally not built now, but the MVP's architecture (Sections 4-6)
 
 **Phase: Real-repo capstone.** After Accounts exists: on sign-in, as part of onboarding into this phase, the player creates a real GitHub repo via the API (minimal `repo` scope). The game then gives real-world tasks ("clone this, make a commit, push it") carried out with actual git in the player's own terminal, verified by polling the GitHub API for the expected repo state. This is the bridge from simulated practice to real git usage, and should only be attempted once Accounts is solid.
 
-Naming/branding, visual polish beyond the MVP palette, and any additional gamification (XP, badges, leaderboards) beyond the progress bar + mastery indicators are also deferred unless called out above.
+Naming/branding, visual polish beyond the MVP palette, and any additional gamification (XP, badges, leaderboards) beyond the progress bars and task counts are also deferred unless called out above.
 
 ## 11. Phased Implementation Plan for Claude Code
 
@@ -332,7 +332,7 @@ Naming/branding, visual polish beyond the MVP palette, and any additional gamifi
 1. Implement the save/progress state layer behind a swappable interface, backed by localStorage. Test: progress written is correctly read back after a simulated reload; the interface can be swapped for an in-memory fake in tests.
 2. Implement mastery tracking per concept (variation completion + hint-used flag -> Mastered vs. Mastered with assistance). Test: completing all variations for a concept with no hints yields "Mastered"; completing with any hint used yields "Mastered (with assistance)".
 3. Implement loading of `sections.json` and the per-concept level manifest files (Section 6). Test: a sample manifest loads into the expected in-memory structure; a malformed manifest fails loudly with a clear error.
-4. Build the Learn page (see Section 7), rendering topics and tasks from the manifest plus current progress state (mastery indicators, percentages, section progress bars reflecting main levels only). Test: every topic and task is available; mastery indicators match stored mastery state.
+4. Build the Learn page (see Section 7), rendering topics and tasks from the manifest plus current progress state (per-topic completed / total task counts, section progress bars reflecting main levels only). Test: every topic and task is available; task counts and their colours match stored progress.
 5. Build the Free Play (sandbox) screen: full command set unlocked, no objective, no grading. Test: all engine commands are available regardless of any level's whitelist, and no predicate/grading logic runs.
 6. Wire the full navigation flow: level-select -> play screen -> completion -> back to level-select, including Free Play's separate entry point. Test: an end-to-end test walks this full loop for at least one concept's main level plus one variation.
 

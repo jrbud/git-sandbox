@@ -38,6 +38,12 @@ export function conceptMastery(concept: Concept, progress: Progress): Mastery {
   return concept.levels.some(done) ? 'in-progress' : 'not-started'
 }
 
+/** How many of a concept's tasks (lesson and practice) are complete, out of how many. */
+export function conceptProgress(concept: Concept, progress: Progress) {
+  const completed = concept.levels.filter((level) => isLevelComplete(progress, level.id)).length
+  return { completed, total: concept.levels.length }
+}
+
 /** Share of a concept's tasks (lesson and practice) that are complete, from 0 to 100. */
 export function conceptPercent(concept: Concept, progress: Progress): number {
   const done = concept.levels.filter((level) => isLevelComplete(progress, level.id)).length

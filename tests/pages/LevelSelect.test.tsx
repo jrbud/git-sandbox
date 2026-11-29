@@ -57,10 +57,10 @@ describe('LevelSelect', () => {
         .getAllByRole('link')
         .map((l) => l.getAttribute('aria-label')),
     ).toEqual([
-      '1. Alpha, Not started, 0% complete',
-      '2. Beta, Not started, 0% complete',
-      '3. Gamma, Not started, 0% complete',
-      '4. Delta, Not started, 0% complete',
+      '1. Alpha, 0 of 3 tasks complete',
+      '2. Beta, 0 of 3 tasks complete',
+      '3. Gamma, 0 of 3 tasks complete',
+      '4. Delta, 0 of 2 tasks complete',
     ])
   })
 
@@ -117,22 +117,26 @@ describe('LevelSelect', () => {
     expect(status('alpha.var2')).toHaveTextContent('Completed')
   })
 
-  it('shows mastery and a coloured percentage for each topic', () => {
-    let progress = complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main', 'beta.var1'])
-    progress = complete(['beta.var2'], true, progress)
-    progress = complete(['gamma.main'], false, progress)
-    render(<Harness progress={progress} />)
-    const mastery = (id: string) => within(topicLink(id)).getByTestId('mastery')
-    const percent = (id: string) => within(topicLink(id)).getByTestId('percent')
-    expect(mastery('alpha')).toHaveTextContent(/^Mastered$/)
-    expect(mastery('beta')).toHaveTextContent('Mastered (with assistance)')
-    expect(mastery('gamma')).toHaveTextContent('In progress')
-    expect(percent('alpha')).toHaveTextContent(/^100%$/)
-    expect(percent('gamma')).toHaveTextContent(/^33%$/)
-    expect(percent('delta')).toHaveTextContent(/^0%$/)
-    expect(percent('alpha').getAttribute('style')).toContain('var(--color-success)')
-    expect(percent('gamma').getAttribute('style')).toContain('var(--color-progress)')
-    expect(percent('delta').getAttribute('style')).toContain('var(--color-text)')
+  it('shows completed / total tasks for each topic: grey at 0, yellow when partial, green when done', () => {
+    render(
+      <Harness progress={complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'gamma.main'])} />,
+    )
+    const count = (id: string) => within(topicLink(id)).getByTestId('count')
+    expect(count('alpha')).toHaveTextContent('3 / 3')
+    expect(count('gamma')).toHaveTextContent('1 / 3')
+    expect(count('delta')).toHaveTextContent('0 / 2')
+    expect(count('alpha').getAttribute('style')).toContain('var(--color-success)')
+    expect(count('gamma').getAttribute('style')).toContain('var(--color-progress)')
+    expect(count('delta').getAttribute('style')).toContain('var(--color-text-muted)')
+  })
+
+  it('shows no status words for topics', () => {
+    render(<Harness progress={complete(['alpha.main'])} />)
+    const nav = screen.getByRole('navigation', { name: 'Topics' })
+    expect(nav).not.toHaveTextContent(/Not started|In progress|Mastered/)
+    expect(
+      within(details()).getByRole('heading', { level: 2 }).parentElement,
+    ).not.toHaveTextContent(/Not started|In progress|Mastered/)
   })
 
   it('shows section progress from lessons only', () => {

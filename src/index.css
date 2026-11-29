@@ -643,12 +643,7 @@ textarea {
   font-weight: 700;
 }
 
-.topic-mastery {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.topic-percent {
+.topic-count {
   margin-left: auto;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

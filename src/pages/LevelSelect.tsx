@@ -10,13 +10,7 @@ import {
 import { PageLayout } from '../layouts/PageLayout'
 import { routeHref } from '../routing/route'
 import { isLevelComplete, type Progress } from '../state/progress'
-import {
-  conceptMastery,
-  conceptPercent,
-  conceptsInOrder,
-  MASTERY_LABELS,
-  sectionProgress,
-} from '../state/progression'
+import { conceptProgress, conceptsInOrder, sectionProgress } from '../state/progression'
 import { progressColor } from '../theme/progressColor'
 
 export interface LevelSelectProps {
@@ -45,14 +39,13 @@ function TopicLink({
   selected: boolean
   onSelect(id: string): void
 }) {
-  const mastery = MASTERY_LABELS[conceptMastery(concept, progress)]
-  const percent = conceptPercent(concept, progress)
+  const { completed, total } = conceptProgress(concept, progress)
   return (
     <a
       href={routeHref({ name: 'learn', topic: concept.id })}
       className={`topic-link${selected ? ' is-selected' : ''}`}
       aria-current={selected ? 'true' : undefined}
-      aria-label={`${index + 1}. ${concept.title}, ${mastery}, ${percent}% complete`}
+      aria-label={`${index + 1}. ${concept.title}, ${completed} of ${total} tasks complete`}
       data-testid={`topic-${concept.id}`}
       onClick={(event) => {
         event.preventDefault()
@@ -62,15 +55,12 @@ function TopicLink({
       <span className="topic-name">
         {index + 1}. {concept.title}
       </span>
-      <span className="topic-mastery" data-testid="mastery">
-        {mastery}
-      </span>
       <span
-        className="topic-percent"
-        data-testid="percent"
-        style={{ color: progressColor(percent) }}
+        className="topic-count"
+        data-testid="count"
+        style={{ color: progressColor(completed, total) }}
       >
-        {percent}%
+        {completed} / {total}
       </span>
     </a>
   )
@@ -115,15 +105,16 @@ function TopicDetails({
   onSelectLevel(id: string): void
 }) {
   const commands = mainLevel(concept).cheatsheet
-  const percent = conceptPercent(concept, progress)
+  const { completed, total } = conceptProgress(concept, progress)
   return (
     <>
       <header className="topic-details-header">
         <h2 id="topic-details-title">{concept.title}</h2>
         <span className="topic-details-status">
-          {MASTERY_LABELS[conceptMastery(concept, progress)]}
-          {' · '}
-          <span style={{ color: progressColor(percent) }}>{percent}%</span>
+          <span style={{ color: progressColor(completed, total) }}>
+            {completed} / {total}
+          </span>
+          <span className="sr-only"> tasks complete</span>
         </span>
       </header>
       <p className="concept-summary">{concept.summary}</p>

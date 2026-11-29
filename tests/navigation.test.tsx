@@ -16,11 +16,11 @@ async function solve(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByText('Level complete!')
 }
 
-const mastery = (id: string) => within(screen.getByTestId(`topic-${id}`)).getByTestId('mastery')
+const count = (id: string) => within(screen.getByTestId(`topic-${id}`)).getByTestId('count')
 
 // Phase 3 step 6: the full navigation loop.
 describe('navigation', () => {
-  it('topics -> lesson -> complete -> back -> practice -> complete -> mastery, with progress saved', async () => {
+  it('topics -> lesson -> complete -> back -> practice -> complete, with progress saved', async () => {
     const user = userEvent.setup()
     const store = new MemoryProgressStore()
     render(<App catalog={makeCatalog()} store={store} />)
@@ -40,7 +40,7 @@ describe('navigation', () => {
     // Back on the Learn page, still on the same topic, now in progress.
     await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
     expect(window.location.hash).toBe('#/learn/alpha')
-    expect(mastery('alpha')).toHaveTextContent('In progress')
+    expect(count('alpha')).toHaveTextContent('1 / 3')
     expect(screen.getByRole('progressbar', { name: 'Basics progress' })).toHaveAttribute(
       'aria-valuenow',
       '1',
@@ -56,7 +56,7 @@ describe('navigation', () => {
 
     // Both practice levels done without hints: mastered.
     await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
-    expect(mastery('alpha')).toHaveTextContent(/^Mastered$/)
+    expect(count('alpha')).toHaveTextContent('3 / 3')
     expect(await store.load()).toEqual({
       version: 1,
       levels: {
@@ -84,7 +84,9 @@ describe('navigation', () => {
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))
     await solve(user)
     await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
-    expect(mastery('alpha')).toHaveTextContent('Mastered (with assistance)')
+    expect(count('alpha')).toHaveTextContent('3 / 3')
+    // Hint use is still recorded for mastery, even though the list no longer shows it.
+    expect((await store.load()).levels['alpha.var2']).toEqual({ completed: true, hintUsed: true })
   })
 
   it('reaches Free Play from the topics page and returns', async () => {
