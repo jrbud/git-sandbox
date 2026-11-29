@@ -68,7 +68,18 @@ describe('LevelSelect', () => {
     render(<Harness progress={emptyProgress()} />)
     expect(within(details()).getByRole('heading', { level: 2, name: 'Alpha' })).toBeInTheDocument()
     expect(details()).toHaveTextContent('What alpha does.')
-    expect(within(details()).getByText('git add <file>')).toBeInTheDocument()
+    const commands = within(details()).getByRole('table', { name: 'Commands' })
+    expect(
+      within(commands)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Command', 'What it does'])
+    const firstRow = within(commands).getAllByRole('row')[1]
+    expect(
+      within(firstRow)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['echo "text" > file', 'Write text into a file'])
     expect(
       within(details())
         .getAllByTestId(/^level-/)

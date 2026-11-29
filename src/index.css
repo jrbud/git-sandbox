@@ -716,21 +716,36 @@ textarea {
   color: var(--color-text-muted);
 }
 
-.concept-commands {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.concept-command dt {
+.command-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.9rem;
 }
 
-.concept-command dd {
-  margin: 0 0 0 1rem;
+.command-table th {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.command-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--color-surface-alt);
+  vertical-align: top;
+}
+
+.command-table td:first-child {
+  white-space: nowrap;
+  width: 1%;
+  padding-right: 1.5rem;
+}
+
+.command-table tr:last-child td {
+  border-bottom: none;
 }
 
 .task-table {

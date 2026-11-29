@@ -128,21 +128,33 @@ function TopicDetails({
       <p className="concept-summary">{concept.summary}</p>
       {commands.length > 0 && (
         <>
-          <h3 className="concept-info-title">Commands</h3>
-          <dl className="concept-commands">
-            {commands.map((entry) => (
-              <div key={entry.command} className="concept-command">
-                <dt>
-                  <code>{entry.command}</code>
-                </dt>
-                <dd>{entry.description}</dd>
-              </div>
-            ))}
-          </dl>
+          <h3 id="topic-commands-title" className="concept-info-title">
+            Commands
+          </h3>
+          <table className="command-table" aria-labelledby="topic-commands-title">
+            <thead>
+              <tr>
+                <th scope="col">Command</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {commands.map((entry) => (
+                <tr key={entry.command}>
+                  <td>
+                    <code>{entry.command}</code>
+                  </td>
+                  <td>{entry.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </>
       )}
-      <h3 className="concept-info-title">Tasks</h3>
-      <table className="task-table">
+      <h3 id="topic-tasks-title" className="concept-info-title">
+        Tasks
+      </h3>
+      <table className="task-table" aria-labelledby="topic-tasks-title">
         <thead className="sr-only">
           <tr>
             <th scope="col">Task</th>
