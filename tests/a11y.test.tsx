@@ -11,12 +11,15 @@ import { PlayScreen } from '../src/pages/PlayScreen'
 import { MemoryProgressStore } from '../src/state/progress'
 import { ThemeProvider } from '../src/theme/ThemeProvider'
 import { makeCatalog } from './fixtures/catalog'
+import { openConcept } from './fixtures/levelList'
 
 /** The app, opened on the first lesson of the fixture catalog. */
 async function openFirstLesson() {
   const user = userEvent.setup()
   const view = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-  await user.click(await screen.findByRole('button', { name: /^Start Lesson: alpha main/ }))
+  await screen.findByRole('heading', { name: 'Choose a level' })
+  await openConcept(user, 'alpha')
+  await user.click(screen.getByRole('button', { name: /^Start Lesson: alpha main/ }))
   return { user, ...view }
 }
 

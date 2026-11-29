@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { MemoryProgressStore } from '../src/state/progress'
 import { makeCatalog, SOLUTION } from './fixtures/catalog'
+import { openConcept } from './fixtures/levelList'
 
 /** Emoji and pictographic symbols. Plain arrows like "->" in git output are fine. */
 const EMOJI = /\p{Extended_Pictographic}/u
@@ -34,6 +35,7 @@ describe('no emojis', () => {
     await screen.findByRole('heading', { name: 'Choose a level' })
     expect(document.body.textContent).not.toMatch(EMOJI)
 
+    await openConcept(user, 'alpha')
     await user.click(screen.getByRole('button', { name: /^Start Lesson: alpha main/ }))
     await user.click(screen.getByRole('button', { name: /Cheatsheet/ }))
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))

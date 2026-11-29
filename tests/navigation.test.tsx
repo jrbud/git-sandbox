@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { MemoryProgressStore } from '../src/state/progress'
 import { makeCatalog, SOLUTION } from './fixtures/catalog'
+import { openConcept, startButton } from './fixtures/levelList'
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -26,8 +27,9 @@ describe('navigation', () => {
 
     // Start on the map, with only the first lesson open.
     await screen.findByRole('heading', { name: 'Choose a level' })
-    expect(within(cluster('beta')).getByRole('button', { name: /^Start Lesson:/ })).toBeDisabled()
-    await user.click(within(cluster('alpha')).getByRole('button', { name: /^Start Lesson:/ }))
+    expect(startButton('beta', /^Start Lesson:/)).toBeDisabled()
+    await openConcept(user, 'alpha')
+    await user.click(startButton('alpha', /^Start Lesson:/))
 
     // Play the main level and finish it.
     expect(screen.getByRole('heading', { level: 1, name: 'alpha main' })).toBeInTheDocument()
@@ -38,7 +40,7 @@ describe('navigation', () => {
 
     // Back on the map: next concept and practice levels are open.
     await user.click(screen.getAllByRole('button', { name: /Back to levels/ })[0])
-    expect(within(cluster('beta')).getByRole('button', { name: /^Start Lesson:/ })).toBeEnabled()
+    expect(startButton('beta', /^Start Lesson:/)).toBeEnabled()
     expect(within(cluster('alpha')).getByTestId('mastery')).toHaveTextContent('In progress')
     expect(screen.getByRole('progressbar', { name: 'Basics progress' })).toHaveAttribute(
       'aria-valuenow',
@@ -46,7 +48,8 @@ describe('navigation', () => {
     )
 
     // A practice level, then "Next level" goes straight to the other practice level.
-    await user.click(within(cluster('alpha')).getByRole('button', { name: /^Start Practice 1/ }))
+    await openConcept(user, 'alpha')
+    await user.click(startButton('alpha', /^Start Practice 1/))
     expect(screen.queryByRole('button', { name: /Cheatsheet/ })).not.toBeInTheDocument()
     await solve(user)
     await user.click(screen.getByRole('button', { name: /Next level/ }))
@@ -76,11 +79,9 @@ describe('navigation', () => {
       },
     })
     render(<App catalog={makeCatalog()} store={store} />)
-    await user.click(
-      await within(await screen.findByTestId('concept-alpha')).findByRole('button', {
-        name: /^Start Practice 2/,
-      }),
-    )
+    await screen.findByTestId('concept-alpha')
+    await openConcept(user, 'alpha')
+    await user.click(startButton('alpha', /^Start Practice 2/))
     await user.click(screen.getByRole('button', { name: 'Need help?' }))
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))
     await solve(user)
@@ -104,11 +105,9 @@ describe('navigation', () => {
     const user = userEvent.setup()
     const store = new MemoryProgressStore()
     const { unmount } = render(<App catalog={makeCatalog()} store={store} />)
-    await user.click(
-      within(await screen.findByTestId('concept-alpha')).getByRole('button', {
-        name: /^Start Lesson:/,
-      }),
-    )
+    await screen.findByTestId('concept-alpha')
+    await openConcept(user, 'alpha')
+    await user.click(startButton('alpha', /^Start Lesson:/))
     await solve(user)
     unmount()
 

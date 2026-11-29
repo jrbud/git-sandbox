@@ -9,5 +9,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    // End-to-end tests play through whole levels; allow for slower CI machines.
+    testTimeout: 20000,
   },
 })

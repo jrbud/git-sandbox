@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { LevelSelect } from '../../src/pages/LevelSelect'
 import { emptyProgress, recordCompletion, type Progress } from '../../src/state/progress'
 import { makeCatalog } from '../fixtures/catalog'
+import { conceptHeader, openConcept } from '../fixtures/levelList'
 
 const catalog = makeCatalog()
 
@@ -27,7 +28,9 @@ function renderList(progress: Progress) {
 
 const row = (levelId: string) => screen.getByTestId(`level-${levelId}`)
 const status = (levelId: string) => within(row(levelId)).getByTestId('status')
-const start = (levelId: string) => within(row(levelId)).getByRole('button', { name: /^Start / })
+// hidden: true so state checks work whether or not the concept's box is open.
+const start = (levelId: string) =>
+  within(row(levelId)).getByRole('button', { name: /^Start /, hidden: true })
 const mastery = (conceptId: string) =>
   within(screen.getByTestId(`concept-${conceptId}`)).getByTestId('mastery')
 
@@ -82,6 +85,7 @@ describe('LevelSelect', () => {
   it('starts a task or Free Play when chosen', async () => {
     const user = userEvent.setup()
     const { onSelectLevel, onFreePlay } = renderList(emptyProgress())
+    await openConcept(user, 'alpha')
     await user.click(start('alpha.main'))
     expect(onSelectLevel).toHaveBeenCalledWith('alpha.main')
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
@@ -96,28 +100,51 @@ describe('LevelSelect collapsible concepts', () => {
   it('shows each concept as a percentage of its tasks completed', () => {
     // alpha: 3 tasks, all done. beta: 1 of 3. gamma: none.
     renderList(complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main']))
-    expect(percent('alpha')).toHaveTextContent('100% complete')
-    expect(percent('beta')).toHaveTextContent('33% complete')
-    expect(percent('gamma')).toHaveTextContent('0% complete')
+    expect(percent('alpha')).toHaveTextContent(/^100%$/)
+    expect(percent('beta')).toHaveTextContent(/^33%$/)
+    expect(percent('gamma')).toHaveTextContent(/^0%$/)
   })
 
-  it('starts concepts in progress open, and finished or locked ones closed', () => {
+  it('starts with every box closed', () => {
     renderList(complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main']))
-    expect(box('alpha')).not.toHaveAttribute('open')
-    expect(box('beta')).toHaveAttribute('open')
-    expect(box('gamma')).toHaveAttribute('open')
-    expect(box('delta')).not.toHaveAttribute('open')
+    for (const id of ['alpha', 'beta', 'gamma', 'delta']) {
+      expect(conceptHeader(id)).toHaveAttribute('aria-expanded', 'false')
+    }
+    // Closed boxes hide their Start buttons from the keyboard and screen readers.
+    expect(
+      within(box('beta')).queryByRole('button', { name: /^Start Lesson/ }),
+    ).not.toBeInTheDocument()
   })
 
-  it('opens and closes when its header is clicked', async () => {
+  it('opens and closes a box when its header is clicked', async () => {
     const user = userEvent.setup()
     renderList(emptyProgress())
-    const header = within(box('alpha')).getByText('1. Alpha')
-    expect(box('alpha')).toHaveAttribute('open')
-    await user.click(header)
-    expect(box('alpha')).not.toHaveAttribute('open')
-    await user.click(header)
-    expect(box('alpha')).toHaveAttribute('open')
+    await user.click(conceptHeader('alpha'))
+    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'true')
+    expect(within(box('alpha')).getByRole('button', { name: /^Start Lesson/ })).toBeInTheDocument()
+    await user.click(conceptHeader('alpha'))
+    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps only one box open at a time', async () => {
+    const user = userEvent.setup()
+    renderList(complete(['alpha.main']))
+    await user.click(conceptHeader('alpha'))
+    await user.click(conceptHeader('beta'))
+    expect(conceptHeader('beta')).toHaveAttribute('aria-expanded', 'true')
+    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'false')
+    const expanded = screen
+      .getAllByRole('button', { expanded: true })
+      .filter((b) => b.classList.contains('concept-heading'))
+    expect(expanded).toHaveLength(1)
+  })
+
+  it('opens with the keyboard', async () => {
+    const user = userEvent.setup()
+    renderList(emptyProgress())
+    conceptHeader('alpha').focus()
+    await user.keyboard('{Enter}')
+    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'true')
   })
 })
 
@@ -145,5 +172,12 @@ describe('LevelSelect concept details', () => {
     expect(within(info).getByText('Stage a file for the next commit')).toBeInTheDocument()
     expect(within(tasks).getByTestId('level-alpha.main')).toBeInTheDocument()
     expect(within(info).queryByRole('button')).not.toBeInTheDocument()
+  })
+})
+
+describe('LevelSelect header text', () => {
+  it('reads as separate phrases for screen readers', () => {
+    renderList(emptyProgress())
+    expect(conceptHeader('alpha')).toHaveAccessibleName('1. Alpha, Not started, 0% complete')
   })
 })

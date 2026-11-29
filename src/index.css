@@ -676,21 +676,29 @@ textarea {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 0.9rem 1rem 0.5rem;
 }
 
+.concept-heading-wrap {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* The whole header is one button that opens and closes the box. */
 .concept-heading {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  padding: 0.1rem 0.5rem 0.5rem;
-  cursor: pointer;
-  list-style: none;
+  width: 100%;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
   font-weight: 700;
 }
 
-.concept-heading::-webkit-details-marker {
-  display: none;
+.concept-heading:hover:not(:disabled) {
+  background: var(--color-surface-alt);
 }
 
 /* A plain-text open/closed indicator: + when closed, - when open. */
@@ -700,16 +708,39 @@ textarea {
   color: var(--color-text-muted);
 }
 
-.concept-box[open] > .concept-heading::before {
+.concept-box.is-open .concept-heading::before {
   content: '-';
 }
 
-.concept-box[open] > .concept-heading {
-  border-bottom: 1px solid var(--color-border);
+/* Open/close animation: the panel grows from zero height to its content height. */
+.concept-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 250ms ease,
+    opacity 200ms ease;
 }
 
-.concept-box:not([open]) {
-  padding-bottom: 0.5rem;
+.concept-box.is-open .concept-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.concept-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.concept-collapse-inner > .concept-body {
+  margin: 0 1rem 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-collapse {
+    transition: none;
+  }
 }
 
 .concept-percent {
