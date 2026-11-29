@@ -1,67 +1,60 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getCatalog } from './content/catalog'
 import type { ContentCatalog } from './content/types'
+import { AppShell } from './layouts/AppShell'
 import { FreePlay } from './pages/FreePlay'
 import { LevelSelect } from './pages/LevelSelect'
 import { PlayScreen } from './pages/PlayScreen'
+import { routeHref } from './routing/route'
+import { useRoute } from './routing/useRoute'
 import { createDefaultProgressStore, type ProgressStore } from './state/progress'
 import { useProgress } from './state/progressContext'
 import { ProgressProvider } from './state/ProgressProvider'
-import { nextLevel } from './state/progression'
+import { isLevelUnlocked, nextLevel } from './state/progression'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { ThemeToggle } from './theme/ThemeToggle'
 
-type Screen = { name: 'map' } | { name: 'level'; levelId: string } | { name: 'free-play' }
-
+/** Picks the page for the current URL. Each page has its own address, so Back/Forward work. */
 function Game({ catalog }: { catalog: ContentCatalog }) {
   const { progress, loaded, recordCompletion } = useProgress()
-  const [screen, setScreen] = useState<Screen>({ name: 'map' })
-  const mainRef = useRef<HTMLElement>(null)
-  const firstRender = useRef(true)
+  const [route, navigate] = useRoute()
+  const toLevels = () => navigate({ name: 'levels' })
 
-  // Move focus to the new screen so keyboard and screen-reader users land in the right place.
+  // A link to a level that doesn't exist, or isn't unlocked yet, goes back to the level list.
+  const level = route.name === 'level' ? catalog.levels.get(route.levelId) : undefined
+  const unavailable =
+    loaded && route.name === 'level' && (!level || !isLevelUnlocked(level, catalog, progress))
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
-    mainRef.current?.focus()
-  }, [screen])
+    if (unavailable) navigate({ name: 'levels' }, { replace: true })
+  }, [unavailable, navigate])
 
-  const toMap = () => setScreen({ name: 'map' })
-  let content
+  let page
   if (!loaded) {
-    content = <p className="panel-empty">Loading your progress…</p>
-  } else if (screen.name === 'level') {
-    const level = catalog.levels.get(screen.levelId)!
+    page = <p className="panel-empty">Loading your progress…</p>
+  } else if (route.name === 'level' && level && !unavailable) {
     const next = nextLevel(level, catalog, progress)
-    content = (
+    page = (
       <PlayScreen
         key={level.id}
         level={level}
         onComplete={(result) => recordCompletion(level.id, result)}
-        onNextLevel={next ? () => setScreen({ name: 'level', levelId: next.id }) : undefined}
-        onBackToMap={toMap}
+        onNextLevel={next ? () => navigate({ name: 'level', levelId: next.id }) : undefined}
+        onBackToMap={toLevels}
       />
     )
-  } else if (screen.name === 'free-play') {
-    content = <FreePlay onBackToMap={toMap} />
+  } else if (route.name === 'free-play') {
+    page = <FreePlay onBackToMap={toLevels} />
   } else {
-    content = (
+    page = (
       <LevelSelect
         catalog={catalog}
         progress={progress}
-        onSelectLevel={(levelId) => setScreen({ name: 'level', levelId })}
-        onFreePlay={() => setScreen({ name: 'free-play' })}
+        onSelectLevel={(levelId) => navigate({ name: 'level', levelId })}
+        onFreePlay={() => navigate({ name: 'free-play' })}
       />
     )
   }
 
-  return (
-    <main id="main" className="app-main" ref={mainRef} tabIndex={-1}>
-      {content}
-    </main>
-  )
+  return <AppShell pageKey={routeHref(route)}>{page}</AppShell>
 }
 
 export interface AppProps {
@@ -77,13 +70,6 @@ function App({ catalog: catalogProp, store: storeProp }: AppProps) {
   return (
     <ThemeProvider>
       <ProgressProvider store={store}>
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <header className="app-header">
-          <p className="app-title">Git Quest</p>
-          <ThemeToggle />
-        </header>
         <Game catalog={catalog} />
       </ProgressProvider>
     </ThemeProvider>

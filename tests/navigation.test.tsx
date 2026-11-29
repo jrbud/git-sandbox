@@ -111,8 +111,58 @@ describe('navigation', () => {
     await solve(user)
     unmount()
 
+    // The URL still points at the level, so a reload reopens it.
     render(<App catalog={makeCatalog()} store={store} />)
+    expect(await screen.findByRole('heading', { level: 1, name: 'alpha main' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to levels' }))
     const row = await screen.findByTestId('level-alpha.main')
     expect(within(row).getByTestId('status')).toHaveTextContent('Completed')
+  })
+})
+
+describe('page URLs', () => {
+  it('gives every page its own address', async () => {
+    const user = userEvent.setup()
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    await screen.findByRole('heading', { name: 'Choose a level' })
+    expect(window.location.hash).toBe('')
+    await openConcept(user, 'alpha')
+    await user.click(startButton('alpha', /^Start Lesson:/))
+    expect(window.location.hash).toBe('#/level/alpha.main')
+    await user.click(screen.getByRole('button', { name: 'Back to levels' }))
+    expect(window.location.hash).toBe('#/')
+    await user.click(screen.getByRole('button', { name: 'Free Play' }))
+    expect(window.location.hash).toBe('#/free-play')
+  })
+
+  it('goes back and forward with the browser buttons', async () => {
+    const user = userEvent.setup()
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    await screen.findByRole('heading', { name: 'Choose a level' })
+    await user.click(screen.getByRole('button', { name: 'Free Play' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
+
+    window.history.back()
+    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    window.history.forward()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
+  })
+
+  it('opens a page directly from its link', async () => {
+    window.history.replaceState(null, '', '/#/free-play')
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
+  })
+
+  it('sends links to locked or unknown levels back to the level list', async () => {
+    window.history.replaceState(null, '', '/#/level/beta.main')
+    const { unmount } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/')
+    unmount()
+
+    window.history.replaceState(null, '', '/#/level/no-such-level')
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
   })
 })

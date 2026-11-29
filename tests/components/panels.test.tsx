@@ -164,13 +164,10 @@ describe('HintPanel', () => {
 // Phase 2 step 10: the ObjectiveBanner.
 describe('ObjectiveBanner', () => {
   it("renders the level's objective, and a non-colour completion state", () => {
-    const { rerender } = render(
-      <ObjectiveBanner title="First commit" objective="Commit notes.txt." />,
-    )
-    expect(screen.getByRole('heading', { name: 'First commit' })).toBeInTheDocument()
-    expect(screen.getByText(/Commit notes\.txt\./)).toHaveTextContent('Goal: Commit notes.txt.')
-    rerender(<ObjectiveBanner title="First commit" objective="Commit notes.txt." completed />)
-    expect(screen.getByText(/Commit notes\.txt\./)).toHaveTextContent('Complete: Commit notes.txt.')
+    const { rerender } = render(<ObjectiveBanner objective="Commit notes.txt." />)
+    expect(screen.getByText(/Commit notes.txt./)).toHaveTextContent('Goal: Commit notes.txt.')
+    rerender(<ObjectiveBanner objective="Commit notes.txt." completed />)
+    expect(screen.getByText(/Commit notes.txt./)).toHaveTextContent('Complete: Commit notes.txt.')
   })
 })
 

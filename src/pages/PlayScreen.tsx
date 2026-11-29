@@ -3,8 +3,8 @@ import { Cheatsheet } from '../components/Cheatsheet'
 import { HintPanel } from '../components/HintPanel'
 import { ObjectiveBanner } from '../components/ObjectiveBanner'
 import { ResetButton } from '../components/ResetButton'
-import { Workspace } from '../components/Workspace'
 import type { Level } from '../content/types'
+import { WorkspacePageLayout } from '../layouts/WorkspacePageLayout'
 import { useLevelSession } from '../state/levelSession'
 
 export interface PlayScreenProps {
@@ -17,6 +17,7 @@ export interface PlayScreenProps {
   onBackToMap?(): void
 }
 
+/** A lesson or practice level, built on the shared workspace page template. */
 export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: PlayScreenProps) {
   const [state, dispatch] = useLevelSession(level)
   const completeRef = useRef<HTMLHeadingElement>(null)
@@ -36,10 +37,12 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
   }, [completed])
 
   return (
-    <div className="play-screen">
-      <header className="play-header">
-        <ObjectiveBanner title={level.title} objective={level.objective} completed={completed} />
-        <div className="play-toolbar" role="toolbar" aria-label="Level tools">
+    <WorkspacePageLayout
+      title={level.title}
+      subtitle={<ObjectiveBanner objective={level.objective} completed={completed} />}
+      actionsLabel="Level tools"
+      actions={
+        <>
           {onBackToMap && (
             <button type="button" className="toolbar-button" onClick={onBackToMap}>
               Back to levels
@@ -47,18 +50,18 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
           )}
           {level.kind === 'main' && <Cheatsheet entries={level.cheatsheet} />}
           <ResetButton onReset={() => dispatch({ type: 'reset' })} />
-        </div>
-        {level.kind === 'main' && level.briefing && (
-          <p className="play-briefing">{level.briefing}</p>
-        )}
-        <HintPanel
-          hints={level.hints}
-          kind={level.kind}
-          shown={state.hintsShown}
-          onReveal={() => dispatch({ type: 'revealHint' })}
-        />
-      </header>
-
+        </>
+      }
+      state={state}
+      dispatch={dispatch}
+    >
+      {level.kind === 'main' && level.briefing && <p className="play-briefing">{level.briefing}</p>}
+      <HintPanel
+        hints={level.hints}
+        kind={level.kind}
+        shown={state.hintsShown}
+        onReveal={() => dispatch({ type: 'revealHint' })}
+      />
       {completed && (
         <section className="level-complete" aria-labelledby="level-complete-title" role="status">
           <h2 id="level-complete-title" ref={completeRef} tabIndex={-1}>
@@ -79,8 +82,6 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
           </div>
         </section>
       )}
-
-      <Workspace state={state} dispatch={dispatch} />
-    </div>
+    </WorkspacePageLayout>
   )
 }

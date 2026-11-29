@@ -8,6 +8,7 @@ import {
 } from '../content/types'
 import { isLevelComplete, type Progress } from '../state/progress'
 import { progressColor } from '../theme/progressColor'
+import { PageLayout } from '../layouts/PageLayout'
 import {
   conceptMastery,
   isLevelUnlocked,
@@ -189,66 +190,69 @@ export function LevelSelect({ catalog, progress, onSelectLevel, onFreePlay }: Le
   // Accordion: every box starts closed, and opening one closes the others.
   const [openConceptId, setOpenConceptId] = useState<string | null>(null)
   return (
-    <div className="level-select">
-      <div className="level-select-intro">
-        <h1>Choose a level</h1>
+    <PageLayout
+      title="Choose a level"
+      actions={
         <button type="button" className="toolbar-button" onClick={onFreePlay}>
           Free Play
         </button>
-      </div>
-      {catalog.sections.map((section) => {
-        const unlocked = isSectionUnlocked(section, catalog, progress)
-        const { completed, total } = sectionProgress(section, catalog, progress)
-        const headingId = `section-${section.id}`
-        return (
-          <section
-            key={section.id}
-            className={`task-section${unlocked ? '' : ' is-locked'}`}
-            aria-labelledby={headingId}
-          >
-            <header className="task-section-header">
-              <h2 id={headingId}>
-                {section.title}
-                {!unlocked && <span className="task-section-locked"> (locked)</span>}
-              </h2>
-              <p>{section.description}</p>
-              <div className="progress-row">
-                <div
-                  className="progress-bar"
-                  role="progressbar"
-                  aria-label={`${section.title} progress`}
-                  aria-valuemin={0}
-                  aria-valuemax={total}
-                  aria-valuenow={completed}
-                  aria-valuetext={`${completed} of ${total} lessons complete`}
-                >
+      }
+    >
+      <div className="level-select">
+        {catalog.sections.map((section) => {
+          const unlocked = isSectionUnlocked(section, catalog, progress)
+          const { completed, total } = sectionProgress(section, catalog, progress)
+          const headingId = `section-${section.id}`
+          return (
+            <section
+              key={section.id}
+              className={`task-section${unlocked ? '' : ' is-locked'}`}
+              aria-labelledby={headingId}
+            >
+              <header className="task-section-header">
+                <h2 id={headingId}>
+                  {section.title}
+                  {!unlocked && <span className="task-section-locked"> (locked)</span>}
+                </h2>
+                <p>{section.description}</p>
+                <div className="progress-row">
                   <div
-                    className="progress-fill"
-                    style={{ width: `${total ? (completed / total) * 100 : 0}%` }}
-                  />
+                    className="progress-bar"
+                    role="progressbar"
+                    aria-label={`${section.title} progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={total}
+                    aria-valuenow={completed}
+                    aria-valuetext={`${completed} of ${total} lessons complete`}
+                  >
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${total ? (completed / total) * 100 : 0}%` }}
+                    />
+                  </div>
+                  <span className="progress-text">
+                    {completed} / {total} lessons
+                  </span>
                 </div>
-                <span className="progress-text">
-                  {completed} / {total} lessons
-                </span>
+              </header>
+              <div className="concept-list">
+                {section.conceptIds.map((id, index) => (
+                  <ConceptBox
+                    key={id}
+                    concept={catalog.concepts.get(id)!}
+                    index={index}
+                    catalog={catalog}
+                    progress={progress}
+                    open={openConceptId === id}
+                    onToggle={() => setOpenConceptId((current) => (current === id ? null : id))}
+                    onSelect={onSelectLevel}
+                  />
+                ))}
               </div>
-            </header>
-            <div className="concept-list">
-              {section.conceptIds.map((id, index) => (
-                <ConceptBox
-                  key={id}
-                  concept={catalog.concepts.get(id)!}
-                  index={index}
-                  catalog={catalog}
-                  progress={progress}
-                  open={openConceptId === id}
-                  onToggle={() => setOpenConceptId((current) => (current === id ? null : id))}
-                  onSelect={onSelectLevel}
-                />
-              ))}
-            </div>
-          </section>
-        )
-      })}
-    </div>
+            </section>
+          )
+        })}
+      </div>
+    </PageLayout>
   )
 }

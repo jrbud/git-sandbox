@@ -4,4 +4,6 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
+  // Every page has its own URL; start each test back on the level list.
+  window.history.replaceState(null, '', '/')
 })

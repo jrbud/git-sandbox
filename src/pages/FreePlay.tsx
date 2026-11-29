@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ResetButton } from '../components/ResetButton'
-import { Workspace } from '../components/Workspace'
 import { createFreePlayWorld, PLAYGROUND_URL } from '../content/freePlay'
+import { WorkspacePageLayout } from '../layouts/WorkspacePageLayout'
 import { useLevelSession } from '../state/levelSession'
 
 /** A sandbox with every command unlocked, no objective and no grading. */
@@ -11,24 +11,26 @@ export function FreePlay({ onBackToMap }: { onBackToMap?(): void }) {
   const [state, dispatch] = useLevelSession(config)
 
   return (
-    <div className="play-screen">
-      <header className="play-header">
-        <section className="objective-banner" aria-label="Free Play">
-          <h1 className="objective-title">Free Play</h1>
-          <p className="objective-text">
-            Practice remote: <code>{PLAYGROUND_URL}</code>
-          </p>
-        </section>
-        <div className="play-toolbar" role="toolbar" aria-label="Free Play tools">
+    <WorkspacePageLayout
+      title="Free Play"
+      subtitle={
+        <p>
+          Practice remote: <code>{PLAYGROUND_URL}</code>
+        </p>
+      }
+      actionsLabel="Free Play tools"
+      actions={
+        <>
           {onBackToMap && (
             <button type="button" className="toolbar-button" onClick={onBackToMap}>
               Back to levels
             </button>
           )}
           <ResetButton onReset={() => dispatch({ type: 'reset' })} />
-        </div>
-      </header>
-      <Workspace state={state} dispatch={dispatch} />
-    </div>
+        </>
+      }
+      state={state}
+      dispatch={dispatch}
+    />
   )
 }

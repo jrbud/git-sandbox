@@ -177,6 +177,22 @@ Main screens:
 2. Level/play screen: an objective banner; a toggleable cheatsheet panel (always reachable mid-level via a button, not just shown once); the terminal input/output area; the commit-graph visualization; a working-directory/staging-area view; a file editor panel; a Reset Level button; a hint button (hidden-by-default on variations, always visible on main levels); and, on variations, no cheatsheet panel at all.
 3. Free Play (sandbox) screen: an open repo with the full command set unlocked, no objective, no grading, just a place to experiment. Reachable from the main menu, separate from the level progression.
 
+Page URLs and navigation: every page has its own URL, so links can be shared and bookmarked and the browser's Back and Forward buttons work. URLs use the hash, which works on any static host (GitHub Pages, Vercel) with no server rewrite rules:
+
+- `#/` (or no hash): the level list
+- `#/level/<levelId>`: a lesson or practice level, e.g. `#/level/core.init.main`
+- `#/free-play`: Free Play
+
+Moving between pages adds a browser history entry. A link to a level that does not exist or is still locked sends the player back to the level list. A new page type must get its own route in `src/routing/route.ts`.
+
+Page templates: every page is built from shared layout templates in `src/layouts/`, so a layout change is made once, not on every page.
+
+- `AppShell`: the frame around every page (skip link, top bar, main area, focus moved to the new page on navigation).
+- `PageLayout`: the template for every page: title, at most one short subtitle line, action buttons on the right, then the content.
+- `WorkspacePageLayout`: `PageLayout` plus the shared workspace (terminal, file editor, commit graph, file status), used by lessons, practice levels and Free Play.
+
+New pages must use these templates rather than their own header or layout markup; page-level styling lives in the `.page-*` rules of `src/index.css`.
+
 Terminal behavior: feels like a real terminal, type a command, press Enter, it runs immediately and prints output. Up-arrow recalls previous commands in that level's session. Tab triggers autocomplete/suggestions limited to that level's allowed commands and relevant flags. A command outside the level's whitelist prints a realistic-looking git error plus one plain-language sentence explaining why it's unavailable here.
 
 Mistake recovery: a visible Reset Level control restores the level's starting state exactly. Command history (via up-arrow) lets the player retype/edit a previous command rather than retyping from scratch; there is no separate undo-last-command feature beyond re-running git commands to fix the state (e.g. git reset), which is itself part of what later levels teach.
@@ -204,7 +220,9 @@ Suggested project structure:
   /components    // Terminal, CommitGraph, Cheatsheet, LevelSelectMap, HintPanel, etc.
   /state         // save/load (localStorage now), progress + mastery tracking
   /theme         // light/dark tokens
-  /pages (or /routes)
+  /layouts       // page templates shared by every page (AppShell, PageLayout, WorkspacePageLayout)
+  /pages         // one component per page type, each built on a template
+  /routing       // page URLs (hash routes) and the useRoute hook
 /tests           // mirrors /src, engine logic especially
 .github/workflows // CI
 ```

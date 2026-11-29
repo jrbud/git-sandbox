@@ -1,19 +1,13 @@
 export interface ObjectiveBannerProps {
-  title: string
   objective: string
   completed?: boolean
 }
 
-export function ObjectiveBanner({ title, objective, completed = false }: ObjectiveBannerProps) {
+/** The level's goal, shown under the page title, with a text label that changes on completion. */
+export function ObjectiveBanner({ objective, completed = false }: ObjectiveBannerProps) {
   return (
-    <section
-      className={`objective-banner${completed ? ' is-complete' : ''}`}
-      aria-label="Objective"
-    >
-      <h1 className="objective-title">{title}</h1>
-      <p className="objective-text">
-        <span className="objective-status">{completed ? 'Complete:' : 'Goal:'}</span> {objective}
-      </p>
-    </section>
+    <p className={`objective-text${completed ? ' is-complete' : ''}`}>
+      <span className="objective-status">{completed ? 'Complete:' : 'Goal:'}</span> {objective}
+    </p>
   )
 }

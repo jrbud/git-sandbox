@@ -125,10 +125,13 @@ textarea {
 
 .app-title {
   font-size: 1.1rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.app-title span {
+.app-title:hover {
   color: var(--color-accent);
 }
 
@@ -160,31 +163,59 @@ textarea {
   margin: 0.25rem 0;
 }
 
-/* Play screen */
+/* Page template (src/layouts/PageLayout.tsx): used by every page */
 
-.play-screen {
+.page {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.play-header {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.6rem 1rem;
-  align-items: start;
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.play-header > :not(.objective-banner, .play-toolbar) {
-  grid-column: 1 / -1;
+.page-title {
+  font-size: 1.4rem;
 }
 
-.objective-title {
-  font-size: 1.35rem;
+.page-subtitle {
+  margin-top: 0.3rem;
+  color: var(--color-text-muted);
+}
+
+.page-subtitle p {
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Workspace page template (src/layouts/WorkspacePageLayout.tsx): lessons and Free Play */
+
+.workspace-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .objective-text {
-  margin: 0.3rem 0 0;
+  color: var(--color-text);
 }
 
 .objective-status {
@@ -192,7 +223,7 @@ textarea {
   color: var(--color-accent);
 }
 
-.objective-banner.is-complete .objective-status {
+.objective-text.is-complete .objective-status {
   color: var(--color-success);
 }
 
@@ -200,14 +231,6 @@ textarea {
   margin: 0;
   color: var(--color-text-muted);
   max-width: 75ch;
-}
-
-.play-toolbar {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  position: relative;
 }
 
 .play-grid {
@@ -582,17 +605,6 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.level-select-intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.level-select-intro h1 {
-  font-size: 1.5rem;
 }
 
 .task-section {
