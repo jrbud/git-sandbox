@@ -8,7 +8,7 @@ describe('App', () => {
     render(<App store={new MemoryProgressStore()} />)
     expect(screen.getByText('Git Quest')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Switch to light theme/ })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Core Basics/ })).toBeInTheDocument()
   })
 })

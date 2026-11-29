@@ -21,8 +21,7 @@
         "push",
         "fetch",
         "pull"
-      ],
-      "unlock": { "type": "none" }
+      ]
     }
   ]
 }

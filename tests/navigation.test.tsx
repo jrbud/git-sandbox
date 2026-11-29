@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { MemoryProgressStore } from '../src/state/progress'
 import { makeCatalog, SOLUTION } from './fixtures/catalog'
-import { openConcept, startButton } from './fixtures/levelList'
+import { selectTopic, startButton } from './fixtures/levelList'
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -16,20 +16,19 @@ async function solve(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByText('Level complete!')
 }
 
-const cluster = (id: string) => screen.getByTestId(`concept-${id}`)
+const mastery = (id: string) => within(screen.getByTestId(`topic-${id}`)).getByTestId('mastery')
 
 // Phase 3 step 6: the full navigation loop.
 describe('navigation', () => {
-  it('map -> lesson -> complete -> map -> practice -> complete -> mastery, with progress saved', async () => {
+  it('topics -> lesson -> complete -> back -> practice -> complete -> mastery, with progress saved', async () => {
     const user = userEvent.setup()
     const store = new MemoryProgressStore()
     render(<App catalog={makeCatalog()} store={store} />)
 
-    // Start on the map, with only the first lesson open.
-    await screen.findByRole('heading', { name: 'Choose a level' })
-    expect(startButton('beta', /^Start Lesson:/)).toBeDisabled()
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Lesson:/))
+    // Start on the Learn page, which opens on the first unfinished topic.
+    await screen.findByRole('heading', { name: 'Choose a topic' })
+    await waitFor(() => expect(window.location.hash).toBe('#/learn/alpha'))
+    await user.click(startButton(/^Start Lesson:/))
 
     // Play the main level and finish it.
     expect(screen.getByRole('heading', { level: 1, name: 'alpha main' })).toBeInTheDocument()
@@ -38,18 +37,17 @@ describe('navigation', () => {
       expect((await store.load()).levels['alpha.main']?.completed).toBe(true),
     )
 
-    // Back on the map: next concept and practice levels are open.
-    await user.click(screen.getAllByRole('button', { name: /Back to levels/ })[0])
-    expect(startButton('beta', /^Start Lesson:/)).toBeEnabled()
-    expect(within(cluster('alpha')).getByTestId('mastery')).toHaveTextContent('In progress')
+    // Back on the Learn page, still on the same topic, now in progress.
+    await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
+    expect(window.location.hash).toBe('#/learn/alpha')
+    expect(mastery('alpha')).toHaveTextContent('In progress')
     expect(screen.getByRole('progressbar', { name: 'Basics progress' })).toHaveAttribute(
       'aria-valuenow',
       '1',
     )
 
     // A practice level, then "Next level" goes straight to the other practice level.
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Practice 1/))
+    await user.click(startButton(/^Start Practice 1/))
     expect(screen.queryByRole('button', { name: /Cheatsheet/ })).not.toBeInTheDocument()
     await solve(user)
     await user.click(screen.getByRole('button', { name: /Next level/ }))
@@ -57,8 +55,8 @@ describe('navigation', () => {
     await solve(user)
 
     // Both practice levels done without hints: mastered.
-    await user.click(screen.getAllByRole('button', { name: /Back to levels/ })[0])
-    expect(within(cluster('alpha')).getByTestId('mastery')).toHaveTextContent(/^Mastered$/)
+    await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
+    expect(mastery('alpha')).toHaveTextContent(/^Mastered$/)
     expect(await store.load()).toEqual({
       version: 1,
       levels: {
@@ -79,42 +77,40 @@ describe('navigation', () => {
       },
     })
     render(<App catalog={makeCatalog()} store={store} />)
-    await screen.findByTestId('concept-alpha')
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Practice 2/))
+    await screen.findByTestId('topic-alpha')
+    await selectTopic(user, 'alpha')
+    await user.click(startButton(/^Start Practice 2/))
     await user.click(screen.getByRole('button', { name: 'Need help?' }))
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))
     await solve(user)
-    await user.click(screen.getAllByRole('button', { name: /Back to levels/ })[0])
-    expect(within(cluster('alpha')).getByTestId('mastery')).toHaveTextContent(
-      'Mastered (with assistance)',
-    )
+    await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
+    expect(mastery('alpha')).toHaveTextContent('Mastered (with assistance)')
   })
 
-  it('reaches Free Play from the map and returns', async () => {
+  it('reaches Free Play from the topics page and returns', async () => {
     const user = userEvent.setup()
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     await user.click(await screen.findByRole('button', { name: /Free Play/ }))
     expect(screen.getByRole('heading', { name: 'Free Play' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: /Back to levels/ }))
-    expect(screen.getByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Back to topics/ }))
+    expect(screen.getByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
   })
 
   it('remembers progress across a reload', async () => {
     const user = userEvent.setup()
     const store = new MemoryProgressStore()
     const { unmount } = render(<App catalog={makeCatalog()} store={store} />)
-    await screen.findByTestId('concept-alpha')
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Lesson:/))
+    await screen.findByTestId('topic-alpha')
+    await selectTopic(user, 'alpha')
+    await user.click(startButton(/^Start Lesson:/))
     await solve(user)
     unmount()
 
     // The URL still points at the level, so a reload reopens it.
     render(<App catalog={makeCatalog()} store={store} />)
     expect(await screen.findByRole('heading', { level: 1, name: 'alpha main' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Back to levels' }))
+    await user.click(screen.getByRole('button', { name: 'Back to topics' }))
     const row = await screen.findByTestId('level-alpha.main')
     expect(within(row).getByTestId('status')).toHaveTextContent('Completed')
   })
@@ -124,13 +120,14 @@ describe('page URLs', () => {
   it('gives every page its own address', async () => {
     const user = userEvent.setup()
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-    await screen.findByRole('heading', { name: 'Choose a level' })
-    expect(window.location.hash).toBe('#/learn')
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Lesson:/))
-    expect(window.location.hash).toBe('#/learn/alpha/lesson')
-    await user.click(screen.getByRole('button', { name: 'Back to levels' }))
-    expect(window.location.hash).toBe('#/learn')
+    await screen.findByRole('heading', { name: 'Choose a topic' })
+    await waitFor(() => expect(window.location.hash).toBe('#/learn/alpha'))
+    await selectTopic(user, 'beta')
+    expect(window.location.hash).toBe('#/learn/beta')
+    await user.click(startButton(/^Start Lesson:/))
+    expect(window.location.hash).toBe('#/learn/beta/lesson')
+    await user.click(screen.getByRole('button', { name: 'Back to topics' }))
+    expect(window.location.hash).toBe('#/learn/beta')
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(window.location.hash).toBe('#/free-play')
   })
@@ -138,12 +135,12 @@ describe('page URLs', () => {
   it('goes back and forward with the browser buttons', async () => {
     const user = userEvent.setup()
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-    await screen.findByRole('heading', { name: 'Choose a level' })
+    await screen.findByRole('heading', { name: 'Choose a topic' })
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
 
     window.history.back()
-    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
     window.history.forward()
     expect(await screen.findByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
   })
@@ -166,15 +163,36 @@ describe('page URLs', () => {
     ).toBeInTheDocument()
   })
 
-  it('sends links to locked or unknown levels back to the level list', async () => {
-    window.history.replaceState(null, '', '/#/learn/beta/lesson')
+  it('opens any task directly, since nothing is locked', async () => {
+    window.history.replaceState(null, '', '/#/learn/delta/practice-1')
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'delta practice 1' }),
+    ).toBeInTheDocument()
+  })
+
+  it('opens a topic from its link, and moves Back between topics', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/#/learn/gamma')
+    render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    const details = await screen.findByTestId('topic-details')
+    expect(within(details).getByRole('heading', { level: 2, name: 'Gamma' })).toBeInTheDocument()
+    await selectTopic(user, 'delta')
+    window.history.back()
+    expect(
+      await within(screen.getByTestId('topic-details')).findByRole('heading', { name: 'Gamma' }),
+    ).toBeInTheDocument()
+  })
+
+  it('sends links to unknown topics or tasks back to the Learn page', async () => {
+    window.history.replaceState(null, '', '/#/learn/no-such-topic/lesson')
     const { unmount } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
-    expect(window.location.hash).toBe('#/learn')
+    expect(await screen.findByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.hash).toBe('#/learn/alpha'))
     unmount()
 
-    window.history.replaceState(null, '', '/#/learn/no-such-topic/lesson')
+    window.history.replaceState(null, '', '/#/learn/no-such-topic')
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-    expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.hash).toBe('#/learn/alpha'))
   })
 })

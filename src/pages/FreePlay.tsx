@@ -23,7 +23,7 @@ export function FreePlay({ onBackToMap }: { onBackToMap?(): void }) {
         <>
           {onBackToMap && (
             <button type="button" className="toolbar-button" onClick={onBackToMap}>
-              Back to levels
+              Back to topics
             </button>
           )}
           <ResetButton onReset={() => dispatch({ type: 'reset' })} />

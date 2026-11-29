@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { emptyProgress, recordCompletion, type Progress } from '../../src/state/progress'
 import {
   conceptMastery,
-  isConceptUnlocked,
-  isLevelUnlocked,
-  isSectionUnlocked,
+  conceptPercent,
+  conceptsInOrder,
   nextLevel,
+  nextTopic,
   sectionProgress,
 } from '../../src/state/progression'
 import { makeCatalog } from '../fixtures/catalog'
@@ -21,9 +21,12 @@ function complete(progress: Progress, ids: string[], hintUsed = false): Progress
 
 // Phase 3 step 2: mastery tracking per concept.
 describe('conceptMastery', () => {
-  it('is "not started" with nothing done and "in progress" after the main level', () => {
+  it('is "not started" with nothing done and "in progress" after any task', () => {
     expect(conceptMastery(concept('alpha'), emptyProgress())).toBe('not-started')
     expect(conceptMastery(concept('alpha'), complete(emptyProgress(), ['alpha.main']))).toBe(
+      'in-progress',
+    )
+    expect(conceptMastery(concept('alpha'), complete(emptyProgress(), ['alpha.var1']))).toBe(
       'in-progress',
     )
   })
@@ -44,49 +47,50 @@ describe('conceptMastery', () => {
     expect(conceptMastery(concept('alpha'), p)).toBe('mastered-with-assistance')
   })
 
-  it('ignores hints used on the main level, and needs no main level once variations are done', () => {
+  it('ignores hints used on the main level', () => {
     let p = complete(emptyProgress(), ['alpha.main'], true)
     p = complete(p, ['alpha.var1', 'alpha.var2'])
     expect(conceptMastery(concept('alpha'), p)).toBe('mastered')
   })
 })
 
-describe('unlocking and progress', () => {
-  it('unlocks each concept when the previous main level is complete', () => {
-    const start = emptyProgress()
-    expect(isConceptUnlocked(concept('alpha'), catalog, start)).toBe(true)
-    expect(isConceptUnlocked(concept('beta'), catalog, start)).toBe(false)
-    const p = complete(start, ['alpha.main'])
-    expect(isConceptUnlocked(concept('beta'), catalog, p)).toBe(true)
-    expect(isConceptUnlocked(concept('gamma'), catalog, p)).toBe(false)
-  })
-
-  it('opens variations only after their main level', () => {
-    expect(isLevelUnlocked(level('alpha.main'), catalog, emptyProgress())).toBe(true)
-    expect(isLevelUnlocked(level('alpha.var1'), catalog, emptyProgress())).toBe(false)
+describe('progress without locks', () => {
+  it('counts a topic as a percentage of all its tasks', () => {
+    expect(conceptPercent(concept('alpha'), emptyProgress())).toBe(0)
+    expect(conceptPercent(concept('alpha'), complete(emptyProgress(), ['alpha.var2']))).toBe(33)
     expect(
-      isLevelUnlocked(level('alpha.var1'), catalog, complete(emptyProgress(), ['alpha.main'])),
-    ).toBe(true)
+      conceptPercent(
+        concept('alpha'),
+        complete(emptyProgress(), ['alpha.main', 'alpha.var1', 'alpha.var2']),
+      ),
+    ).toBe(100)
   })
 
-  it('unlocks the next section when every main level of the previous one is done', () => {
-    const almost = complete(emptyProgress(), ['alpha.main', 'beta.main'])
-    expect(isSectionUnlocked(section('collab'), catalog, almost)).toBe(false)
-    expect(isConceptUnlocked(concept('delta'), catalog, almost)).toBe(false)
-    const done = complete(almost, ['gamma.main'])
-    expect(isSectionUnlocked(section('collab'), catalog, done)).toBe(true)
-  })
-
-  it('counts only main levels toward section progress', () => {
+  it('counts only lessons toward section progress', () => {
     const p = complete(emptyProgress(), ['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main'])
     expect(sectionProgress(section('basics'), catalog, p)).toEqual({ completed: 2, total: 3 })
   })
 
-  it('picks the next level: remaining variations, then the next concept', () => {
+  it('lists every topic in order across sections', () => {
+    expect(conceptsInOrder(catalog).map((c) => c.id)).toEqual(['alpha', 'beta', 'gamma', 'delta'])
+  })
+
+  it('suggests the first topic that is not finished', () => {
+    expect(nextTopic(catalog, emptyProgress()).id).toBe('alpha')
+    const alphaDone = complete(emptyProgress(), ['alpha.main', 'alpha.var1', 'alpha.var2'])
+    expect(nextTopic(catalog, alphaDone).id).toBe('beta')
+    // Partly-done later topics do not change the order.
+    expect(nextTopic(catalog, complete(emptyProgress(), ['gamma.main'])).id).toBe('alpha')
+  })
+
+  it('picks the next level: unfinished tasks in the same topic, then the next topic', () => {
     const p = complete(emptyProgress(), ['alpha.main', 'alpha.var1'])
     expect(nextLevel(level('alpha.var1'), catalog, p)?.id).toBe('alpha.var2')
-    expect(nextLevel(level('alpha.main'), catalog, p)?.id).toBe('beta.main')
-    const end = complete(emptyProgress(), ['alpha.main', 'beta.main', 'gamma.main', 'delta.main'])
-    expect(nextLevel(level('delta.main'), catalog, end)).toBeUndefined()
+    expect(nextLevel(level('alpha.main'), catalog, p)?.id).toBe('alpha.var2')
+    const alphaDone = complete(p, ['alpha.var2'])
+    expect(nextLevel(level('alpha.var2'), catalog, alphaDone)?.id).toBe('beta.main')
+    expect(nextLevel(level('delta.var1'), catalog, complete(emptyProgress(), ['delta.main']))).toBe(
+      undefined,
+    )
   })
 })

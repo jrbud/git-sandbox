@@ -5,7 +5,7 @@ import App from '../../src/App'
 import { PageLayout } from '../../src/layouts/PageLayout'
 import { MemoryProgressStore } from '../../src/state/progress'
 import { makeCatalog } from '../fixtures/catalog'
-import { openConcept, startButton } from '../fixtures/levelList'
+import { selectTopic, startButton } from '../fixtures/levelList'
 
 describe('PageLayout', () => {
   it('renders the title, optional subtitle and actions, then the content', () => {
@@ -35,15 +35,15 @@ describe('every page uses the shared templates', () => {
     const { container } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     const pageTitle = () => container.querySelector('.page > .page-header .page-title')
 
-    await screen.findByRole('heading', { name: 'Choose a level' })
-    expect(pageTitle()).toHaveTextContent('Choose a level')
+    await screen.findByRole('heading', { name: 'Choose a topic' })
+    expect(pageTitle()).toHaveTextContent('Choose a topic')
 
-    await openConcept(user, 'alpha')
-    await user.click(startButton('alpha', /^Start Lesson:/))
+    await selectTopic(user, 'alpha')
+    await user.click(startButton(/^Start Lesson:/))
     expect(pageTitle()).toHaveTextContent('alpha main')
     expect(container.querySelector('.page .play-grid')).not.toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Back to levels' }))
+    await user.click(screen.getByRole('button', { name: 'Back to topics' }))
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(pageTitle()).toHaveTextContent('Free Play')
     expect(container.querySelector('.page .play-grid')).not.toBeNull()

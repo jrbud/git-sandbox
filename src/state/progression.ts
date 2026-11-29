@@ -8,6 +8,11 @@ import {
 } from '../content/types'
 import { isLevelComplete, type Progress } from './progress'
 
+/**
+ * Nothing is ever locked: players can open any topic, lesson or practice task at any time.
+ * Progress only drives mastery labels, percentages and where "Next level" goes.
+ */
+
 export type Mastery = 'not-started' | 'in-progress' | 'mastered' | 'mastered-with-assistance'
 
 export const MASTERY_LABELS: Record<Mastery, string> = {
@@ -33,69 +38,35 @@ export function conceptMastery(concept: Concept, progress: Progress): Mastery {
   return concept.levels.some(done) ? 'in-progress' : 'not-started'
 }
 
-function conceptsOf(section: Section, catalog: ContentCatalog): Concept[] {
-  return section.conceptIds.map((id) => catalog.concepts.get(id)!)
+/** Share of a concept's tasks (lesson and practice) that are complete, from 0 to 100. */
+export function conceptPercent(concept: Concept, progress: Progress): number {
+  const done = concept.levels.filter((level) => isLevelComplete(progress, level.id)).length
+  return Math.round((done / concept.levels.length) * 100)
 }
 
-export function isSectionComplete(
-  section: Section,
-  catalog: ContentCatalog,
-  progress: Progress,
-): boolean {
-  return conceptsOf(section, catalog).every((concept) =>
-    isLevelComplete(progress, mainLevel(concept).id),
-  )
-}
-
-export function isSectionUnlocked(
-  section: Section,
-  catalog: ContentCatalog,
-  progress: Progress,
-): boolean {
-  if (section.unlock.type === 'none') return true
-  const required = catalog.sections.find(
-    (s) => s.id === (section.unlock as { sectionId: string }).sectionId,
-  )
-  return required !== undefined && isSectionComplete(required, catalog, progress)
-}
-
-/** A concept unlocks when the previous concept's main level is complete. */
-export function isConceptUnlocked(
-  concept: Concept,
-  catalog: ContentCatalog,
-  progress: Progress,
-): boolean {
-  const section = catalog.sections.find((s) => s.id === concept.sectionId)!
-  if (!isSectionUnlocked(section, catalog, progress)) return false
-  const index = section.conceptIds.indexOf(concept.id)
-  if (index <= 0) return true
-  const previous = catalog.concepts.get(section.conceptIds[index - 1])!
-  return isLevelComplete(progress, mainLevel(previous).id)
-}
-
-/** Main levels are open once their concept is; variations open after the main level is done. */
-export function isLevelUnlocked(
-  level: Level,
-  catalog: ContentCatalog,
-  progress: Progress,
-): boolean {
-  const concept = catalog.concepts.get(level.conceptId)!
-  if (!isConceptUnlocked(concept, catalog, progress)) return false
-  return level.kind === 'main' || isLevelComplete(progress, mainLevel(concept).id)
-}
-
-/** Section progress counts main levels only (spec Section 7). */
+/** Section progress counts lessons (main levels) only (spec Section 7). */
 export function sectionProgress(section: Section, catalog: ContentCatalog, progress: Progress) {
-  const mains = conceptsOf(section, catalog).map(mainLevel)
+  const mains = section.conceptIds.map((id) => mainLevel(catalog.concepts.get(id)!))
   return {
     completed: mains.filter((level) => isLevelComplete(progress, level.id)).length,
     total: mains.length,
   }
 }
 
+/** Every concept in play order, across all sections. */
+export function conceptsInOrder(catalog: ContentCatalog): Concept[] {
+  return catalog.sections.flatMap((s) => s.conceptIds.map((id) => catalog.concepts.get(id)!))
+}
+
+/** The topic to show first on the Learn page: the first one not yet 100% complete. */
+export function nextTopic(catalog: ContentCatalog, progress: Progress): Concept {
+  const ordered = conceptsInOrder(catalog)
+  return ordered.find((concept) => conceptPercent(concept, progress) < 100) ?? ordered[0]
+}
+
 /**
- * Where "Next level" goes after finishing a level: the next unfinished variation of the same
- * concept after a variation, otherwise the next concept's main level, otherwise nothing.
+ * Where "Next level" goes after finishing a level: the next unfinished task in the same topic
+ * (lesson, then practice in order), otherwise the next topic's lesson, otherwise nothing.
  */
 export function nextLevel(
   level: Level,
@@ -103,16 +74,11 @@ export function nextLevel(
   progress: Progress,
 ): Level | undefined {
   const concept = catalog.concepts.get(level.conceptId)!
-  if (level.kind === 'variation') {
-    const next = variations(concept).find(
-      (v) => v.id !== level.id && !isLevelComplete(progress, v.id),
-    )
-    if (next) return next
-  }
-  const ordered = catalog.sections.flatMap((s) => s.conceptIds)
-  for (const id of ordered.slice(ordered.indexOf(concept.id) + 1)) {
-    const candidate = mainLevel(catalog.concepts.get(id)!)
-    if (isLevelUnlocked(candidate, catalog, progress)) return candidate
-  }
-  return undefined
+  const remaining = concept.levels.find(
+    (l) => l.id !== level.id && !isLevelComplete(progress, l.id),
+  )
+  if (remaining) return remaining
+  const ordered = conceptsInOrder(catalog)
+  const after = ordered.slice(ordered.indexOf(concept) + 1)
+  return after.length > 0 ? mainLevel(after[0]) : undefined
 }

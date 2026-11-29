@@ -28,8 +28,7 @@ function concept(id: string, sectionId: string, variationCount = 2): Concept {
 }
 
 /**
- * Two sections: "basics" (alpha, beta, gamma) and "collab" (delta), which unlocks once every
- * basics main level is done. Every level is the sample level: write notes.txt and commit it.
+ * Two sections: "basics" (alpha, beta, gamma) and "collab" (delta). Every level is the sample level: write notes.txt and commit it.
  */
 export function makeCatalog(): ContentCatalog {
   const concepts = [
@@ -44,14 +43,12 @@ export function makeCatalog(): ContentCatalog {
       title: 'Basics',
       description: 'The first steps.',
       conceptIds: ['alpha', 'beta', 'gamma'],
-      unlock: { type: 'none' },
     },
     {
       id: 'collab',
       title: 'Collaboration',
       description: 'Working with others.',
       conceptIds: ['delta'],
-      unlock: { type: 'section-complete', sectionId: 'basics' },
     },
   ]
   return {

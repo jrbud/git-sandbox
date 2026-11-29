@@ -13,7 +13,7 @@ export interface PlayScreenProps {
   onComplete?(result: { hintUsed: boolean }): void
   /** Shown as a "Next level" button once the objective is met. */
   onNextLevel?(): void
-  /** Shown as a "Back to levels" button. */
+  /** Shown as a "Back to topics" button. */
   onBackToMap?(): void
 }
 
@@ -45,7 +45,7 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
         <>
           {onBackToMap && (
             <button type="button" className="toolbar-button" onClick={onBackToMap}>
-              Back to levels
+              Back to topics
             </button>
           )}
           {level.kind === 'main' && <Cheatsheet entries={level.cheatsheet} />}
@@ -76,7 +76,7 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
             )}
             {onBackToMap && (
               <button type="button" onClick={onBackToMap}>
-                Back to levels
+                Back to topics
               </button>
             )}
           </div>

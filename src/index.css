@@ -599,64 +599,117 @@ textarea {
   flex-wrap: wrap;
 }
 
-/* Level select: sections listed in order, one line per task */
+/* Learn page: topics on the left, the selected topic's details on the right */
 
-.level-select {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.task-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.task-section.is-locked .concept-list {
-  opacity: 0.75;
-}
-
-.task-section-header h2 {
-  font-size: 1.2rem;
-}
-
-.task-section-header p {
-  margin: 0.25rem 0 0.75rem;
-  color: var(--color-text-muted);
-}
-
-.task-section-locked {
-  color: var(--color-text-muted);
-  font-weight: 400;
-}
-
-.concept-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-/* Open concept: explanation on the left, tasks on the right. */
-.concept-body {
+.learn-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 0.75rem 0.5rem 0.25rem;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  gap: 1.25rem;
+  align-items: start;
 }
 
 @media (max-width: 800px) {
-  .concept-body {
+  .learn-layout {
     grid-template-columns: 1fr;
   }
 }
 
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.topic-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.topic-section-title {
+  font-size: 1.05rem;
+}
+
+.topic-items {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.topic-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.topic-link:hover {
+  background: var(--color-surface-alt);
+}
+
+.topic-link.is-selected {
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+}
+
+.topic-name {
+  font-weight: 700;
+}
+
+.topic-mastery {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.topic-percent {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-details {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  position: sticky;
+  top: 1rem;
+  scroll-margin-top: 1rem;
+}
+
+.topic-details-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topic-details-header h2 {
+  font-size: 1.25rem;
+}
+
+.topic-details-status {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .concept-summary {
-  margin: 0 0 0.75rem;
+  margin: 0.75rem 0 1rem;
 }
 
 .concept-info-title {
-  margin: 0 0 0.35rem;
+  margin: 1rem 0 0.4rem;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -680,86 +733,6 @@ textarea {
   font-size: 0.9rem;
 }
 
-.concept-tasks .task-row:first-child td {
-  padding-top: 0;
-}
-
-.concept-box {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.concept-heading-wrap {
-  margin: 0;
-  font-size: 1rem;
-}
-
-/* The whole header is one button that opens and closes the box. */
-.concept-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.8rem 1.5rem;
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  text-align: left;
-  font-weight: 700;
-}
-
-.concept-heading:hover:not(:disabled) {
-  background: var(--color-surface-alt);
-}
-
-/* A plain-text open/closed indicator: + when closed, - when open. */
-.concept-heading::before {
-  content: '+';
-  width: 1ch;
-  color: var(--color-text-muted);
-}
-
-.concept-box.is-open .concept-heading::before {
-  content: '-';
-}
-
-/* Open/close animation: the panel grows from zero height to its content height. */
-.concept-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 250ms ease,
-    opacity 200ms ease;
-}
-
-.concept-box.is-open .concept-collapse {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.concept-collapse-inner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.concept-collapse-inner > .concept-body {
-  margin: 0 1rem 0.5rem;
-  border-top: 1px solid var(--color-border);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .concept-collapse {
-    transition: none;
-  }
-}
-
-.concept-percent {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-
 .task-table {
   width: 100%;
   border-collapse: collapse;
@@ -767,16 +740,6 @@ textarea {
 
 .task-table tr:last-child td {
   border-bottom: none;
-}
-
-.concept-name {
-  font-size: 1rem;
-}
-
-.concept-mastery {
-  font-weight: 400;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
 }
 
 .task-row td {
@@ -797,10 +760,6 @@ textarea {
 .task-row.is-completed .task-status {
   color: var(--color-success);
   font-weight: 700;
-}
-
-.task-row.is-locked .task-name {
-  color: var(--color-text-muted);
 }
 
 .task-action button {

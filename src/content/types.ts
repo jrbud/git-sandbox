@@ -45,15 +45,12 @@ export interface Concept {
   levels: Level[]
 }
 
-export type SectionUnlock = { type: 'none' } | { type: 'section-complete'; sectionId: string }
-
 export interface Section {
   id: string
   title: string
   description: string
-  /** Concepts in play order; each one's main level unlocks the next concept. */
+  /** Concepts (topics) in the order they are listed and suggested. */
   conceptIds: string[]
-  unlock: SectionUnlock
 }
 
 /** Everything loaded from the content files. */

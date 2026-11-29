@@ -11,7 +11,6 @@ const sections = {
       title: 'Core Basics',
       description: 'Basics.',
       concepts: ['commit'],
-      unlock: { type: 'none' },
     },
   ],
 }
@@ -67,7 +66,6 @@ describe('loadContent', () => {
         title: 'Core Basics',
         description: 'Basics.',
         conceptIds: ['commit'],
-        unlock: { type: 'none' },
       },
     ])
     const concept = catalog.concepts.get('commit')!

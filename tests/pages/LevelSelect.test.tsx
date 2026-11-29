@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { LevelSelect } from '../../src/pages/LevelSelect'
 import { emptyProgress, recordCompletion, type Progress } from '../../src/state/progress'
 import { makeCatalog } from '../fixtures/catalog'
-import { conceptHeader, openConcept } from '../fixtures/levelList'
+import { selectTopic, startButton, topicLink } from '../fixtures/levelList'
 
 const catalog = makeCatalog()
 
@@ -12,172 +13,140 @@ function complete(ids: string[], hintUsed = false, progress: Progress = emptyPro
   return ids.reduce((p, id) => recordCompletion(p, id, { hintUsed }), progress)
 }
 
-function renderList(progress: Progress) {
-  const onSelectLevel = vi.fn()
-  const onFreePlay = vi.fn()
-  render(
+/** LevelSelect with its selected topic held in state, as the app does through the URL. */
+function Harness({
+  progress,
+  initialTopic = 'alpha',
+  onSelectLevel = () => {},
+  onFreePlay = () => {},
+}: {
+  progress: Progress
+  initialTopic?: string
+  onSelectLevel?(id: string): void
+  onFreePlay?(): void
+}) {
+  const [topic, setTopic] = useState(initialTopic)
+  return (
     <LevelSelect
       catalog={catalog}
       progress={progress}
+      selectedTopic={topic}
+      onSelectTopic={setTopic}
       onSelectLevel={onSelectLevel}
       onFreePlay={onFreePlay}
-    />,
+    />
   )
-  return { onSelectLevel, onFreePlay }
 }
 
+const details = () => screen.getByTestId('topic-details')
 const row = (levelId: string) => screen.getByTestId(`level-${levelId}`)
 const status = (levelId: string) => within(row(levelId)).getByTestId('status')
-// hidden: true so state checks work whether or not the concept's box is open.
-const start = (levelId: string) =>
-  within(row(levelId)).getByRole('button', { name: /^Start /, hidden: true })
-const mastery = (conceptId: string) =>
-  within(screen.getByTestId(`concept-${conceptId}`)).getByTestId('mastery')
 
-// Phase 3 step 4: the level-select screen (a plain list: one line per task).
+// Phase 3 step 4: the Learn page (topics on the left, the selected topic on the right).
 describe('LevelSelect', () => {
-  it('lists every section in order, with one line per task', () => {
-    renderList(emptyProgress())
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(headings).toEqual(['Basics', 'Collaboration (locked)'])
-    expect(screen.getAllByTestId(/^level-/)).toHaveLength(catalog.levels.size)
-    expect(row('alpha.main')).toHaveTextContent('Lesson: alpha main')
-    expect(row('alpha.var1')).toHaveTextContent('Practice 1: alpha practice 1')
+  it('lists every section and topic in order in the left column', () => {
+    render(<Harness progress={emptyProgress()} />)
+    const nav = screen.getByRole('navigation', { name: 'Topics' })
+    expect(
+      within(nav)
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent),
+    ).toEqual(['Basics', 'Collaboration'])
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((l) => l.getAttribute('aria-label')),
+    ).toEqual([
+      '1. Alpha, Not started, 0% complete',
+      '2. Beta, Not started, 0% complete',
+      '3. Gamma, Not started, 0% complete',
+      '4. Delta, Not started, 0% complete',
+    ])
   })
 
-  it('shows each task as Not started, Completed or Locked, with a Start button', () => {
-    renderList(complete(['alpha.main']))
+  it("shows the selected topic's summary, commands and tasks in the right column", () => {
+    render(<Harness progress={emptyProgress()} />)
+    expect(within(details()).getByRole('heading', { level: 2, name: 'Alpha' })).toBeInTheDocument()
+    expect(details()).toHaveTextContent('What alpha does.')
+    expect(within(details()).getByText('git add <file>')).toBeInTheDocument()
+    expect(
+      within(details())
+        .getAllByTestId(/^level-/)
+        .map((r) => r.dataset.testid),
+    ).toEqual(['level-alpha.main', 'level-alpha.var1', 'level-alpha.var2'])
+    expect(topicLink('alpha')).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('switches the right column when another topic is clicked', async () => {
+    const user = userEvent.setup()
+    render(<Harness progress={emptyProgress()} />)
+    await selectTopic(user, 'gamma')
+    expect(within(details()).getByRole('heading', { level: 2, name: 'Gamma' })).toBeInTheDocument()
+    expect(topicLink('gamma')).toHaveAttribute('aria-current', 'true')
+    expect(topicLink('alpha')).not.toHaveAttribute('aria-current')
+    expect(screen.queryByTestId('level-alpha.main')).not.toBeInTheDocument()
+  })
+
+  it('never locks anything: every task in every topic can be started', async () => {
+    const user = userEvent.setup()
+    render(<Harness progress={emptyProgress()} />)
+    for (const id of ['alpha', 'beta', 'gamma', 'delta']) {
+      await selectTopic(user, id)
+      for (const button of within(details()).getAllByRole('button', { name: /^Start / })) {
+        expect(button).toBeEnabled()
+      }
+    }
+    expect(screen.queryByText(/locked/i)).not.toBeInTheDocument()
+  })
+
+  it('shows each task as Completed or Not started', () => {
+    render(<Harness progress={complete(['alpha.main', 'alpha.var2'])} />)
     expect(status('alpha.main')).toHaveTextContent('Completed')
     expect(status('alpha.var1')).toHaveTextContent('Not started')
-    expect(status('beta.main')).toHaveTextContent('Not started')
-    expect(status('gamma.main')).toHaveTextContent('Locked')
-    expect(start('alpha.main')).toBeEnabled()
-    expect(start('alpha.var1')).toBeEnabled()
-    expect(start('gamma.main')).toBeDisabled()
+    expect(status('alpha.var2')).toHaveTextContent('Completed')
   })
 
-  it('locks tasks until their prerequisite is complete', () => {
-    renderList(emptyProgress())
-    expect(start('alpha.main')).toBeEnabled()
-    expect(start('alpha.var1')).toBeDisabled()
-    expect(start('beta.main')).toBeDisabled()
-    expect(mastery('beta')).toHaveTextContent('Locked')
-  })
-
-  it('shows mastery for each concept that matches stored progress', () => {
+  it('shows mastery and a coloured percentage for each topic', () => {
     let progress = complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main', 'beta.var1'])
     progress = complete(['beta.var2'], true, progress)
     progress = complete(['gamma.main'], false, progress)
-    renderList(progress)
+    render(<Harness progress={progress} />)
+    const mastery = (id: string) => within(topicLink(id)).getByTestId('mastery')
+    const percent = (id: string) => within(topicLink(id)).getByTestId('percent')
     expect(mastery('alpha')).toHaveTextContent(/^Mastered$/)
     expect(mastery('beta')).toHaveTextContent('Mastered (with assistance)')
     expect(mastery('gamma')).toHaveTextContent('In progress')
+    expect(percent('alpha')).toHaveTextContent(/^100%$/)
+    expect(percent('gamma')).toHaveTextContent(/^33%$/)
+    expect(percent('delta')).toHaveTextContent(/^0%$/)
+    expect(percent('alpha').getAttribute('style')).toContain('var(--color-success)')
+    expect(percent('gamma').getAttribute('style')).toContain('var(--color-progress)')
+    expect(percent('delta').getAttribute('style')).toContain('var(--color-text)')
   })
 
-  it('shows section progress from lessons only, and locks later sections', () => {
-    renderList(complete(['alpha.main', 'alpha.var1']))
+  it('shows section progress from lessons only', () => {
+    render(<Harness progress={complete(['alpha.main', 'alpha.var1'])} />)
     const bar = screen.getByRole('progressbar', { name: 'Basics progress' })
     expect(bar).toHaveAttribute('aria-valuenow', '1')
     expect(bar).toHaveAttribute('aria-valuemax', '3')
-    expect(start('delta.main')).toBeDisabled()
   })
 
   it('starts a task or Free Play when chosen', async () => {
     const user = userEvent.setup()
-    const { onSelectLevel, onFreePlay } = renderList(emptyProgress())
-    await openConcept(user, 'alpha')
-    await user.click(start('alpha.main'))
-    expect(onSelectLevel).toHaveBeenCalledWith('alpha.main')
+    const onSelectLevel = vi.fn()
+    const onFreePlay = vi.fn()
+    render(
+      <Harness progress={emptyProgress()} onSelectLevel={onSelectLevel} onFreePlay={onFreePlay} />,
+    )
+    await selectTopic(user, 'beta')
+    await user.click(startButton(/^Start Practice 2/))
+    expect(onSelectLevel).toHaveBeenCalledWith('beta.var2')
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(onFreePlay).toHaveBeenCalled()
   })
-})
 
-describe('LevelSelect collapsible concepts', () => {
-  const box = (conceptId: string) => screen.getByTestId(`concept-${conceptId}`)
-  const percent = (conceptId: string) => within(box(conceptId)).getByTestId('percent')
-
-  it('shows each concept as a percentage of its tasks completed', () => {
-    // alpha: 3 tasks, all done. beta: 1 of 3. gamma: none.
-    renderList(complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main']))
-    expect(percent('alpha')).toHaveTextContent(/^100%$/)
-    expect(percent('beta')).toHaveTextContent(/^33%$/)
-    expect(percent('gamma')).toHaveTextContent(/^0%$/)
-  })
-
-  it('starts with every box closed', () => {
-    renderList(complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main']))
-    for (const id of ['alpha', 'beta', 'gamma', 'delta']) {
-      expect(conceptHeader(id)).toHaveAttribute('aria-expanded', 'false')
-    }
-    // Closed boxes hide their Start buttons from the keyboard and screen readers.
-    expect(
-      within(box('beta')).queryByRole('button', { name: /^Start Lesson/ }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('opens and closes a box when its header is clicked', async () => {
-    const user = userEvent.setup()
-    renderList(emptyProgress())
-    await user.click(conceptHeader('alpha'))
-    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'true')
-    expect(within(box('alpha')).getByRole('button', { name: /^Start Lesson/ })).toBeInTheDocument()
-    await user.click(conceptHeader('alpha'))
-    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'false')
-  })
-
-  it('keeps only one box open at a time', async () => {
-    const user = userEvent.setup()
-    renderList(complete(['alpha.main']))
-    await user.click(conceptHeader('alpha'))
-    await user.click(conceptHeader('beta'))
-    expect(conceptHeader('beta')).toHaveAttribute('aria-expanded', 'true')
-    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'false')
-    const expanded = screen
-      .getAllByRole('button', { expanded: true })
-      .filter((b) => b.classList.contains('concept-heading'))
-    expect(expanded).toHaveLength(1)
-  })
-
-  it('opens with the keyboard', async () => {
-    const user = userEvent.setup()
-    renderList(emptyProgress())
-    conceptHeader('alpha').focus()
-    await user.keyboard('{Enter}')
-    expect(conceptHeader('alpha')).toHaveAttribute('aria-expanded', 'true')
-  })
-})
-
-describe('LevelSelect percentage colour', () => {
-  it('colours 0% as normal text, part-done in a yellow-to-green blend, and 100% green', () => {
-    renderList(complete(['alpha.main', 'alpha.var1', 'alpha.var2', 'beta.main']))
-    const colour = (id: string) =>
-      within(screen.getByTestId(`concept-${id}`))
-        .getByTestId('percent')
-        .getAttribute('style')
-    expect(colour('gamma')).toContain('var(--color-text)')
-    expect(colour('beta')).toContain('var(--color-progress)')
-    expect(colour('alpha')).toContain('var(--color-success)')
-  })
-})
-
-describe('LevelSelect concept details', () => {
-  it('shows the concept summary and the commands it needs beside its tasks', () => {
-    renderList(emptyProgress())
-    const box = screen.getByTestId('concept-alpha')
-    const info = box.querySelector('.concept-info') as HTMLElement
-    const tasks = box.querySelector('.concept-tasks') as HTMLElement
-    expect(info).toHaveTextContent('What alpha does.')
-    expect(within(info).getByText('git add <file>')).toBeInTheDocument()
-    expect(within(info).getByText('Stage a file for the next commit')).toBeInTheDocument()
-    expect(within(tasks).getByTestId('level-alpha.main')).toBeInTheDocument()
-    expect(within(info).queryByRole('button')).not.toBeInTheDocument()
-  })
-})
-
-describe('LevelSelect header text', () => {
-  it('reads as separate phrases for screen readers', () => {
-    renderList(emptyProgress())
-    expect(conceptHeader('alpha')).toHaveAccessibleName('1. Alpha, Not started, 0% complete')
+  it('links each topic to its own address', () => {
+    render(<Harness progress={emptyProgress()} />)
+    expect(topicLink('beta')).toHaveAttribute('href', '#/learn/beta')
   })
 })

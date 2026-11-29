@@ -62,7 +62,7 @@ Each level should map to exactly one objective above, so coverage gaps are easy 
 5. **Objective check.** After each command, the engine checks the objective predicate against the simulated repo state. On success: a short explanation of *why* it worked, then "Next Level."
 6. **Hints.** A hint system reveals increasingly specific nudges (concept reminder → which command family → the exact command) if the player is stuck, without being required reading.
 
-**Progression.** Levels are grouped into Sections (Section 4); Sections are grouped into the overall game. A level unlocks the next; a completed Section unlocks the next Section. Completing a level should take most players 1–5 minutes.
+**Progression.** Levels are grouped into topics (concepts), and topics into Sections (Section 4). Nothing is ever locked: players can open any topic, lesson or practice level at any time and learn in whatever order they like. Topics have a suggested order, and the Learn page opens on the first unfinished one. Completing a level should take most players 1–5 minutes.
 
 **Tone.** Approachable and encouraging, not punitive — there is no "game over"; a wrong command just doesn't satisfy the objective, and the player can keep trying or ask for a hint.
 
@@ -87,7 +87,7 @@ This is the most important constraint for Claude Code: **build the MVP with only
 
 - A new level = a new entry in a level-data file (or new JSON file), with no engine code changes, as long as it only uses already-supported git commands.
 - A new git command = one addition to the command-handler registry (Section 5) plus updated whitelist options — isolated from level content.
-- A new Section = a new folder/namespace of level files plus one entry in a sections manifest (id, title, description, ordered level list, unlock requirement). The level-select UI should render sections and locks from this manifest, not from hardcoded UI.
+- A new Section = a new folder/namespace of level files plus one entry in a sections manifest (id, title, description, ordered topic list). The Learn page renders sections and topics from this manifest, not from hardcoded UI.
 - Keep the "support plan" (Section 2's objectives) in sync with the level manifest so coverage gaps surface automatically (e.g., a lint script or test that checks every learning objective maps to ≥ 1 level).
 
 ## 5. Git Simulation Engine Design
@@ -150,16 +150,16 @@ Predicate (declarative, not code, so content stays data-only):
 
 Manifest files (per Section 4's scalability requirement):
 
-- `sections.json` -- ordered list of sections with id, title, description, unlock rule.
+- `sections.json` -- ordered list of sections with id, title, description and topics.
 - `levels/<sectionId>/<conceptId>.json` -- one file per concept, containing its main level plus all variation levels.
 - A `conceptObjectives.json` mapping each Section 2 learning objective to the concept id(s) that teach it, so a test can assert full coverage.
 
-Mastery model: a concept is "mastered" once all of its variation levels are completed. Each variation completion records whether any hint was shown; a concept mastered with zero hints across all its variations is flagged **Mastered**, otherwise **Mastered (with assistance)**. Completing only the main level never grants mastery -- it only unlocks the next concept in the main progression.
+Mastery model: a concept is "mastered" once all of its variation levels are completed. Each variation completion records whether any hint was shown; a concept mastered with zero hints across all its variations is flagged **Mastered**, otherwise **Mastered (with assistance)**. Completing only the main level never grants mastery.
 
 **As implemented (Phase 3).**
 - `startingState` in a level file is a recipe, not a raw object graph: `{ globalConfig?, files?, servers?, setup? }`. `setup` is a list of commands run in order in the player's folder; an entry `{ "workspace": "teammate", "commands": [...] }` runs commands as someone else sharing the same remote servers, which is how levels simulate a teammate pushing. Because the engine is deterministic, a recipe always builds the same repository. `globalConfig` defaults to a ready-made player identity; give `{}` for levels that teach `git config`.
 - Each concept file is `{ conceptId, sectionId, title, summary, levels: [main, ...variations] }`, where `summary` is one or two sentences on what the git feature does. `sections.json` lists each section's concepts in order. The loader rejects malformed content with every problem listed by file and field, including setup commands that fail and objectives already met by the starting state.
-- Unlocking: a concept's main level opens when the previous concept's main level is complete; its variations open once its own main level is complete; a section opens when the section named in its `unlock` rule has every main level complete.
+- No locking: every topic, lesson and practice level is always available. "Next level" goes to the next unfinished task in the same topic, then to the next topic's lesson.
 - Replaying a level keeps the best result: once a level is completed without hints, it stays recorded as hint-free.
 - Every level also carries a `solution`: a command list that solves it. It is never shown to players; tests play it under the level's own `allowedCommands` to prove the level is solvable.
 
@@ -173,20 +173,21 @@ No emojis anywhere in the UI or content: not in titles, buttons, labels or level
 
 Main screens:
 
-1. Level-select: a plain, readable list, not a map or graph. Sections appear in order; each section shows its progress bar, then one line per task (lesson or practice level) with the task name, its status (Completed / Not started / Locked) and a Start button. Each concept is its own collapsible box in a single column. Its header shows the concept name, its mastery (Mastered / Mastered with assistance / In progress / Not started) and its completion percentage, coloured from the normal text colour at 0% through yellow to green at 100%. Opened, the left half shows the concept's summary and the commands it needs (from the lesson's cheatsheet), and the right half lists its tasks. Concepts in progress start open; finished and locked ones start closed.
+1. Learn page (level select): two columns, not a map or graph. The left column lists each section in order with its progress bar, then its topics; each topic shows its name, its mastery (Mastered / Mastered with assistance / In progress / Not started) and its completion percentage, coloured from the normal text colour at 0% through yellow to green at 100%. Clicking a topic shows, in the right column, the topic's summary, the commands it needs (from the lesson's cheatsheet) and one line per task (lesson or practice level) with its name, its status (Completed / Not started) and a Start button. The page opens on the first unfinished topic. On narrow screens the columns stack and selecting a topic scrolls to its details.
 2. Level/play screen: an objective banner; a toggleable cheatsheet panel (always reachable mid-level via a button, not just shown once); the terminal input/output area; the commit-graph visualization; a working-directory/staging-area view; a file editor panel; a Reset Level button; a hint button (hidden-by-default on variations, always visible on main levels); and, on variations, no cheatsheet panel at all.
-3. Free Play (sandbox) screen: an open repo with the full command set unlocked, no objective, no grading, just a place to experiment. Reachable from the main menu, separate from the level progression.
+3. Free Play (sandbox) screen: an open repo with the full command set unlocked, no objective, no grading, just a place to experiment. Reachable from the Learn page, separate from the level progression.
 
 Page URLs and navigation: every page has its own URL, so links can be shared and bookmarked and the browser's Back and Forward buttons work. URLs use the hash, which works on any static host (GitHub Pages, Vercel) with no server rewrite rules:
 
-- `#/learn`: the Learn tab, listing every topic and its tasks (a bare URL or `#/` redirects here)
+- `#/learn`: the Learn tab; redirects to the first unfinished topic (a bare URL or `#/` also lands here)
+- `#/learn/<topic>`: the Learn tab with that topic selected, e.g. `#/learn/init`; Back moves between previously selected topics
 - `#/learn/<topic>/lesson`: a topic's lesson, e.g. `#/learn/init/lesson`
 - `#/learn/<topic>/practice-<n>`: a practice task, numbered from 1, e.g. `#/learn/init/practice-1`
 - `#/free-play`: Free Play
 
 The topic is the concept id (its file name in `levels/<section>/`). The level list lives under `/learn` because it will become the Learn tab of a larger site; future tabs get their own top-level route.
 
-Moving between pages adds a browser history entry. A link to a task that does not exist or is still locked sends the player back to `#/learn`. A new page type must get its own route in `src/routing/route.ts`.
+Moving between pages adds a browser history entry. A link to a topic or task that does not exist sends the player back to `#/learn`. "Back to topics" on a level returns to that level's topic. A new page type must get its own route in `src/routing/route.ts`.
 
 Page templates: every page is built from shared layout templates in `src/layouts/`, so a layout change is made once, not on every page.
 
@@ -241,7 +242,7 @@ Included in MVP:
 - The simulated git engine covering: init, add, commit, status, log, diff, branch, checkout/switch, merge (fast-forward + 3-way, no conflicts yet -- conflicts are Collaboration-section scope), clone, remote, push, pull, fetch, .gitignore, and git config (user.name/user.email).
 - One main level per concept, each with a cheatsheet, briefing, and always-visible hints.
 - A default of 3 variation levels per concept (proposed default, per Section 6's mastery model), hints hidden-by-default on variations.
-- Level-select list (one line per task with status and a Start button), with section progress bars and per-concept mastery indicators.
+- Learn page: topics with progress and mastery on the left, the selected topic's details and tasks on the right.
 - Free Play (sandbox) mode.
 - Dark/light theme toggle, full accessibility pass (screen reader support, colorblind-safe indicators, keyboard navigation).
 - localStorage-based save/progress, written behind a swappable interface.
@@ -331,7 +332,7 @@ Naming/branding, visual polish beyond the MVP palette, and any additional gamifi
 1. Implement the save/progress state layer behind a swappable interface, backed by localStorage. Test: progress written is correctly read back after a simulated reload; the interface can be swapped for an in-memory fake in tests.
 2. Implement mastery tracking per concept (variation completion + hint-used flag -> Mastered vs. Mastered with assistance). Test: completing all variations for a concept with no hints yields "Mastered"; completing with any hint used yields "Mastered (with assistance)".
 3. Implement loading of `sections.json` and the per-concept level manifest files (Section 6). Test: a sample manifest loads into the expected in-memory structure; a malformed manifest fails loudly with a clear error.
-4. Build the Level-select screen (a plain list, see Section 7), rendering tasks from the manifest plus current progress state (locked/unlocked, mastery indicators, overall progress bar reflecting main levels only). Test: locked concepts render as locked until their prerequisite is complete; mastery indicators match stored mastery state.
+4. Build the Learn page (see Section 7), rendering topics and tasks from the manifest plus current progress state (mastery indicators, percentages, section progress bars reflecting main levels only). Test: every topic and task is available; mastery indicators match stored mastery state.
 5. Build the Free Play (sandbox) screen: full command set unlocked, no objective, no grading. Test: all engine commands are available regardless of any level's whitelist, and no predicate/grading logic runs.
 6. Wire the full navigation flow: level-select -> play screen -> completion -> back to level-select, including Free Play's separate entry point. Test: an end-to-end test walks this full loop for at least one concept's main level plus one variation.
 

@@ -11,14 +11,14 @@ import { PlayScreen } from '../src/pages/PlayScreen'
 import { MemoryProgressStore } from '../src/state/progress'
 import { ThemeProvider } from '../src/theme/ThemeProvider'
 import { makeCatalog } from './fixtures/catalog'
-import { openConcept } from './fixtures/levelList'
+import { selectTopic } from './fixtures/levelList'
 
 /** The app, opened on the first lesson of the fixture catalog. */
 async function openFirstLesson() {
   const user = userEvent.setup()
   const view = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-  await screen.findByRole('heading', { name: 'Choose a level' })
-  await openConcept(user, 'alpha')
+  await screen.findByRole('heading', { name: 'Choose a topic' })
+  await selectTopic(user, 'alpha')
   await user.click(screen.getByRole('button', { name: /^Start Lesson: alpha main/ }))
   return { user, ...view }
 }
@@ -37,14 +37,14 @@ async function seriousViolations(container: Element) {
 describe('accessibility', () => {
   it('the level map has no critical or serious axe violations', async () => {
     const { container } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
-    await screen.findByRole('heading', { name: 'Choose a level' })
+    await screen.findByRole('heading', { name: 'Choose a topic' })
     expect(await seriousViolations(container)).toEqual([])
   })
 
   it('the play screen and Free Play have no critical or serious axe violations', async () => {
     const { user, container } = await openFirstLesson()
     expect(await seriousViolations(container)).toEqual([])
-    await user.click(screen.getAllByRole('button', { name: /Back to levels/ })[0])
+    await user.click(screen.getAllByRole('button', { name: /Back to topics/ })[0])
     await user.click(screen.getByRole('button', { name: /Free Play/ }))
     expect(await seriousViolations(container)).toEqual([])
   })
@@ -107,8 +107,8 @@ describe('keyboard navigation', () => {
     const position = (pattern: RegExp) => order.findIndex((label) => pattern.test(label))
     expect(position(/Skip to content/)).toBe(0)
     expect(position(/Switch to light theme/)).toBeGreaterThan(position(/Skip to content/))
-    expect(position(/Back to levels/)).toBeGreaterThan(position(/Switch to light theme/))
-    expect(position(/Cheatsheet/)).toBeGreaterThan(position(/Back to levels/))
+    expect(position(/Back to topics/)).toBeGreaterThan(position(/Switch to light theme/))
+    expect(position(/Cheatsheet/)).toBeGreaterThan(position(/Back to topics/))
     expect(position(/Reset level/)).toBeGreaterThan(position(/Cheatsheet/))
     expect(position(/Show a hint/)).toBeGreaterThan(position(/Reset level/))
     // The terminal input is reachable, and Tab on an empty line moves on to the file editor.

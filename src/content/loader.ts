@@ -1,14 +1,7 @@
 import { evaluatePredicate, validatePredicate, type Predicate } from '../engine/predicates'
 import { commandRegistry } from '../engine/registry'
 import { buildWorld, type RepoSnapshot } from './snapshot'
-import type {
-  CheatsheetEntry,
-  Concept,
-  ContentCatalog,
-  Level,
-  Section,
-  SectionUnlock,
-} from './types'
+import type { CheatsheetEntry, Concept, ContentCatalog, Level, Section } from './types'
 
 /** Raised when content files are malformed. Lists every problem found, with file and field. */
 export class ContentError extends Error {
@@ -51,18 +44,6 @@ function parseSections(raw: unknown, problems: string[]): Section[] {
     if (!isStringArray(value.concepts) || value.concepts.length === 0) {
       problems.push(`${where}: "concepts" must be a non-empty array of concept ids`)
     }
-    let unlock: SectionUnlock = { type: 'none' }
-    const u = value.unlock
-    if (isObject(u) && u.type === 'section-complete' && isString(u.sectionId)) {
-      if (!sections.some((s) => s.id === u.sectionId)) {
-        problems.push(`${where}: unlock.sectionId "${u.sectionId}" must name an earlier section`)
-      }
-      unlock = { type: 'section-complete', sectionId: u.sectionId }
-    } else if (!(isObject(u) && u.type === 'none')) {
-      problems.push(
-        `${where}: "unlock" must be {"type":"none"} or {"type":"section-complete","sectionId":"..."}`,
-      )
-    }
     if (sections.some((s) => s.id === value.id))
       problems.push(`${where}: duplicate section id "${value.id}"`)
     sections.push({
@@ -70,7 +51,6 @@ function parseSections(raw: unknown, problems: string[]): Section[] {
       title: String(value.title),
       description: String(value.description),
       conceptIds: isStringArray(value.concepts) ? value.concepts : [],
-      unlock,
     })
   })
   return sections

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoCatalog, createDemoProgress } from '../../src/dev/demoSeed'
-import { conceptMastery, isConceptUnlocked } from '../../src/state/progression'
+import { conceptMastery, nextTopic } from '../../src/state/progression'
 
 describe('demo seed', () => {
-  it('covers every map state', () => {
+  it('covers every mastery state', () => {
     const catalog = createDemoCatalog()
     const progress = createDemoProgress()
     const mastery = (id: string) => conceptMastery(catalog.concepts.get(id)!, progress)
@@ -11,7 +11,6 @@ describe('demo seed', () => {
     expect(mastery('demo-add')).toBe('mastered-with-assistance')
     expect(mastery('demo-commit')).toBe('in-progress')
     expect(mastery('demo-diff')).toBe('not-started')
-    expect(isConceptUnlocked(catalog.concepts.get('demo-diff')!, catalog, progress)).toBe(true)
-    expect(isConceptUnlocked(catalog.concepts.get('demo-branch')!, catalog, progress)).toBe(false)
+    expect(nextTopic(catalog, progress).id).toBe('demo-commit')
   })
 })
