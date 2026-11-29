@@ -27,7 +27,7 @@
           "example": "git push"
         }
       ],
-      "allowedCommands": [
+      "suggestedCommands": [
         "git pull",
         "git push",
         "git fetch",
@@ -83,7 +83,14 @@
       "kind": "variation",
       "title": "Rejected push",
       "objective": "Your push will be rejected because a teammate pushed first. Pull their work, then push yours.",
-      "allowedCommands": ["git pull", "git push", "git status", "git log", "git add", "git commit"],
+      "suggestedCommands": [
+        "git pull",
+        "git push",
+        "git status",
+        "git log",
+        "git add",
+        "git commit"
+      ],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -132,7 +139,7 @@
       "kind": "variation",
       "title": "A specific branch",
       "objective": "Pull the docs branch from origin into your main branch.",
-      "allowedCommands": ["git pull", "git status", "git log", "git branch"],
+      "suggestedCommands": ["git pull", "git status", "git log", "git branch"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -174,7 +181,14 @@
       "kind": "variation",
       "title": "Catch up, then share",
       "objective": "Get your teammate's new work, then commit a file called done.txt and push it.",
-      "allowedCommands": ["git pull", "git push", "git status", "git log", "git add", "git commit"],
+      "suggestedCommands": [
+        "git pull",
+        "git push",
+        "git status",
+        "git log",
+        "git add",
+        "git commit"
+      ],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [

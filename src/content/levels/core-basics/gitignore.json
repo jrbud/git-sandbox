@@ -28,7 +28,7 @@
           "example": "!keep.log"
         }
       ],
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "app.js": "run()\n", "debug.log": "error at line 3\n" },
         "setup": ["git init", "git add app.js", "git commit -m \"Add app\""]
@@ -57,7 +57,7 @@
       "kind": "variation",
       "title": "Every log file",
       "objective": "Ignore every file ending in .log (but not app.js), then commit your .gitignore.",
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "app.js": "run()\n", "a.log": "a\n", "b.log": "b\n" },
         "setup": ["git init"]
@@ -87,7 +87,7 @@
       "kind": "variation",
       "title": "A whole folder",
       "objective": "Ignore everything in the build folder, then commit your .gitignore.",
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "src/main.js": "main\n", "build/out.js": "out\n", "build/out.map": "map\n" },
         "setup": ["git init"]
@@ -117,7 +117,7 @@
       "kind": "variation",
       "title": "An exception",
       "objective": "Ignore every .tmp file except keep.tmp, then commit your .gitignore.",
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "a.tmp": "a\n", "b.tmp": "b\n", "keep.tmp": "keep\n" },
         "setup": ["git init"]

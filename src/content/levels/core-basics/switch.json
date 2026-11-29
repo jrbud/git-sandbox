@@ -32,7 +32,7 @@
           "example": "git checkout -b login"
         }
       ],
-      "allowedCommands": [
+      "suggestedCommands": [
         "git switch",
         "git checkout",
         "git branch",
@@ -68,7 +68,7 @@
       "kind": "variation",
       "title": "Create and switch",
       "objective": "Create a branch called login and switch to it, in one command.",
-      "allowedCommands": ["git switch", "git checkout", "git branch", "git status"],
+      "suggestedCommands": ["git switch", "git checkout", "git branch", "git status"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": ["git init", "git add .", "git commit -m \"First version\""]
@@ -87,7 +87,7 @@
       "kind": "variation",
       "title": "Work on a branch",
       "objective": "On the feature branch, commit a file called feature.txt. Then switch back to main.",
-      "allowedCommands": [
+      "suggestedCommands": [
         "git switch",
         "git checkout",
         "git branch",
@@ -125,7 +125,7 @@
       "kind": "variation",
       "title": "Detached HEAD",
       "objective": "HEAD is pointing at an old commit instead of a branch. Get back onto main.",
-      "allowedCommands": ["git switch", "git checkout", "git branch", "git status", "git log"],
+      "suggestedCommands": ["git switch", "git checkout", "git branch", "git status", "git log"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": [

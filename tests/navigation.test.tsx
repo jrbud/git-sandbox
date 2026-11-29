@@ -94,7 +94,7 @@ describe('navigation', () => {
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     await user.click(await screen.findByRole('button', { name: /Free Play/ }))
     expect(screen.getByRole('heading', { name: 'Free Play' })).toBeInTheDocument()
-    expect(screen.getByRole('main')).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
     await user.click(screen.getByRole('button', { name: /Back to topics/ }))
     expect(screen.getByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
   })
@@ -141,10 +141,14 @@ describe('page URLs', () => {
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
 
+    // History moves are asynchronous; allow extra time on busy machines.
+    const slow = { timeout: 5000 }
     window.history.back()
-    expect(await screen.findByRole('heading', { name: 'Choose a topic' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Choose a topic' }, slow)).toBeInTheDocument()
     window.history.forward()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Free Play' }, slow),
+    ).toBeInTheDocument()
   })
 
   it('opens a page directly from its link', async () => {

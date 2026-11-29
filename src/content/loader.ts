@@ -58,14 +58,14 @@ function parseSections(raw: unknown, problems: string[]): Section[] {
 
 function checkAllowedCommands(value: unknown, where: string, problems: string[]): string[] {
   if (!isStringArray(value) || value.length === 0) {
-    problems.push(`${where}: "allowedCommands" must be a non-empty array of strings`)
+    problems.push(`${where}: "suggestedCommands" must be a non-empty array of strings`)
     return []
   }
   for (const entry of value) {
     const [program, verb] = entry.trim().split(/\s+/)
     if (program !== 'git' || !verb || !commandRegistry.has(verb)) {
       problems.push(
-        `${where}: allowedCommands entry "${entry}" must be "git <supported command> ..."`,
+        `${where}: suggestedCommands entry "${entry}" must be "git <supported command> ..."`,
       )
     }
   }
@@ -104,7 +104,7 @@ function parseLevel(
   requireStrings(raw, ['id', 'title', 'objective'], at, problems)
   if (raw.kind !== 'main' && raw.kind !== 'variation')
     problems.push(`${at}: "kind" must be "main" or "variation"`)
-  const allowedCommands = checkAllowedCommands(raw.allowedCommands, at, problems)
+  const suggestedCommands = checkAllowedCommands(raw.suggestedCommands, at, problems)
   const cheatsheet = checkCheatsheet(raw.cheatsheet, at, problems)
   if (raw.kind === 'main') {
     requireStrings(raw, ['briefing'], at, problems)
@@ -143,7 +143,7 @@ function parseLevel(
     briefing: (raw.briefing as string | undefined) ?? '',
     objective: raw.objective as string,
     cheatsheet,
-    allowedCommands,
+    suggestedCommands,
     startingState,
     successPredicate,
     hints: raw.hints as string[],

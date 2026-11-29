@@ -23,7 +23,11 @@ export interface Level {
   objective: string
   /** Only main levels have a cheatsheet. */
   cheatsheet: CheatsheetEntry[]
-  allowedCommands: string[]
+  /**
+   * Git commands this level is about. Only a hint for Tab completion: every command works on
+   * every level, and the success predicate alone decides when the level is done.
+   */
+  suggestedCommands: string[]
   startingState: World
   successPredicate: Predicate
   /** Ordered from vague to exact. */

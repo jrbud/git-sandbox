@@ -27,7 +27,7 @@
           "example": "git switch docs"
         }
       ],
-      "allowedCommands": [
+      "suggestedCommands": [
         "git clone",
         "git status",
         "git log",
@@ -75,7 +75,7 @@
       "kind": "variation",
       "title": "Another branch",
       "objective": "Clone https://example.com/team/project.git, then switch to its docs branch.",
-      "allowedCommands": ["git clone", "git switch", "git branch", "git status"],
+      "suggestedCommands": ["git clone", "git switch", "git branch", "git status"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -116,7 +116,7 @@
       "kind": "variation",
       "title": "Your first contribution",
       "objective": "Clone https://example.com/team/project.git, then commit a file called CONTRIBUTORS.txt containing your name.",
-      "allowedCommands": ["git clone", "git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git clone", "git status", "git add", "git commit", "git log"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -157,7 +157,7 @@
       "kind": "variation",
       "title": "How much history?",
       "objective": "Clone https://example.com/team/project.git and write the number of commits it has into count.txt.",
-      "allowedCommands": ["git clone", "git log", "git status"],
+      "suggestedCommands": ["git clone", "git log", "git status"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [

@@ -34,7 +34,9 @@ const MVP_CONCEPTS = [
 function play(level: Level) {
   let world = cloneWorld(level.startingState)
   for (const input of level.solution) {
-    const result = runCommand(world, input, { allowedCommands: level.allowedCommands })
+    // Players can use any command, but each solution should stick to the level's suggested
+    // commands, which keeps those suggestions accurate.
+    const result = runCommand(world, input, { allowedCommands: level.suggestedCommands })
     if (!result.ok) {
       throw new Error(`${level.id}: "${input}" failed: ${result.error.message}`)
     }
@@ -82,18 +84,18 @@ describe('Core Basics levels', () => {
   })
 
   it.each(allLevels.map((level) => [level.id, level] as const))(
-    '%s is not solved at the start, and its solution solves it within its allowed commands',
+    '%s is not solved at the start, and its solution solves it using its suggested commands',
     (_, level) => {
       expect(evaluatePredicate(level.startingState, level.successPredicate)).toBe(false)
       expect(evaluatePredicate(play(level), level.successPredicate)).toBe(true)
     },
   )
 
-  it('has variations that only use commands their lesson allows', () => {
+  it('has practice levels that only suggest commands their lesson teaches', () => {
     for (const concept of concepts) {
-      const allowed = new Set(mainLevel(concept).allowedCommands)
+      const allowed = new Set(mainLevel(concept).suggestedCommands)
       for (const level of variations(concept)) {
-        const extra = level.allowedCommands.filter((entry) => !allowed.has(entry))
+        const extra = level.suggestedCommands.filter((entry) => !allowed.has(entry))
         expect(extra, level.id).toEqual([])
       }
     }

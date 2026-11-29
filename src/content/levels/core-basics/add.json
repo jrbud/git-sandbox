@@ -27,7 +27,7 @@
           "example": "git status"
         }
       ],
-      "allowedCommands": ["git init", "git status", "git add"],
+      "suggestedCommands": ["git init", "git status", "git add"],
       "startingState": {
         "files": { "hello.txt": "Hello\n", "notes.txt": "Remember the milk\n" },
         "setup": ["git init"]
@@ -51,7 +51,7 @@
       "kind": "variation",
       "title": "Stage everything",
       "objective": "Stage every file in this folder at once.",
-      "allowedCommands": ["git status", "git add"],
+      "suggestedCommands": ["git status", "git add"],
       "startingState": {
         "files": { "a.txt": "a\n", "b.txt": "b\n", "c.txt": "c\n" },
         "setup": ["git init"]
@@ -76,7 +76,7 @@
       "kind": "variation",
       "title": "Stage a folder",
       "objective": "Stage only the files inside the src folder.",
-      "allowedCommands": ["git status", "git add"],
+      "suggestedCommands": ["git status", "git add"],
       "startingState": {
         "files": {
           "README.md": "# App\n",
@@ -105,7 +105,7 @@
       "kind": "variation",
       "title": "Create and stage",
       "objective": "Create a file called todo.txt and stage it.",
-      "allowedCommands": ["git status", "git add"],
+      "suggestedCommands": ["git status", "git add"],
       "startingState": { "setup": ["git init"] },
       "successPredicate": { "check": "fileStaged", "path": "todo.txt" },
       "hints": [

@@ -22,7 +22,7 @@ const main = {
   briefing: 'A commit is a snapshot.',
   objective: 'Commit notes.txt.',
   cheatsheet: [{ command: 'git add', description: 'Stage', example: 'git add a.txt' }],
-  allowedCommands: ['git add', 'git commit -m'],
+  suggestedCommands: ['git add', 'git commit -m'],
   startingState: { setup: ['git init'] },
   successPredicate: { check: 'fileCommitted', path: 'notes.txt' },
   hints: ['Stage it, then commit.'],
@@ -92,12 +92,12 @@ describe('loadContent', () => {
     const broken = {
       ...commitFile,
       levels: [
-        { ...main, successPredicate: { check: 'magic' }, allowedCommands: ['git rebase'] },
+        { ...main, successPredicate: { check: 'magic' }, suggestedCommands: ['git rebase'] },
         variation,
       ],
     }
     const found = problems(sections, files(broken))
-    expect(found.some((p) => p.includes('allowedCommands entry "git rebase"'))).toBe(true)
+    expect(found.some((p) => p.includes('suggestedCommands entry "git rebase"'))).toBe(true)
     expect(found.some((p) => p.includes('successPredicate.check must be one of'))).toBe(true)
   })
 

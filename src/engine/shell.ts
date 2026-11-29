@@ -8,7 +8,7 @@ import type { FileMap, World } from './types'
 /**
  * Basic file commands the terminal accepts alongside git, so players can create and change
  * files. They work on the simulated working directory and are never limited by a level's
- * allowedCommands. Directories are implicit: writing "src/app.js" creates "src".
+ * whitelist. Directories are implicit: writing "src/app.js" creates "src".
  */
 export interface ShellCommand {
   name: string

@@ -27,7 +27,7 @@
           "example": "git log -n 2"
         }
       ],
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "recipe.txt": "flour\n" },
         "setup": [
@@ -59,7 +59,7 @@
       "kind": "variation",
       "title": "Who started it?",
       "objective": "Write the author name of the very first commit into who.txt, then commit it.",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "plan.txt": "step 1\n" },
         "setup": [
@@ -91,7 +91,7 @@
       "kind": "variation",
       "title": "Same message",
       "objective": "Make a new commit (any change) whose message is exactly the same as the first commit's message.",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "site.html": "<p>hi</p>\n" },
         "setup": [
@@ -123,7 +123,7 @@
       "kind": "variation",
       "title": "The latest message",
       "objective": "Write the latest commit's message into last.txt, then commit it.",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "menu.txt": "soup\n" },
         "setup": [

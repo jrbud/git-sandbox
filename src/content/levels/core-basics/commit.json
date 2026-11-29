@@ -32,7 +32,7 @@
           "example": "git log --oneline"
         }
       ],
-      "allowedCommands": ["git status", "git add", "git commit", "git log", "git diff"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log", "git diff"],
       "startingState": {
         "files": { "README.md": "# My project\n" },
         "setup": ["git init", "git add README.md", "git commit -m \"Add README\""]
@@ -60,7 +60,7 @@
       "kind": "variation",
       "title": "Two files, one commit",
       "objective": "Create todo.txt and ideas.txt, then save both in a single new commit.",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "README.md": "# My project\n" },
         "setup": ["git init", "git add README.md", "git commit -m \"Add README\""]
@@ -89,7 +89,7 @@
       "kind": "variation",
       "title": "Two separate commits",
       "objective": "Commit a.txt on its own, then commit b.txt in a second commit.",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "README.md": "# My project\n", "a.txt": "a\n", "b.txt": "b\n" },
         "setup": ["git init", "git add README.md", "git commit -m \"Add README\""]
@@ -120,7 +120,7 @@
       "kind": "variation",
       "title": "Fix and commit",
       "objective": "README.md says \"# Helo\". Change it to \"# Hello\" and commit with the message \"Fix typo\".",
-      "allowedCommands": ["git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git log"],
       "startingState": {
         "files": { "README.md": "# Helo\n" },
         "setup": ["git init", "git add README.md", "git commit -m \"Add README\""]

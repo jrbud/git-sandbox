@@ -27,7 +27,7 @@
           "example": "git remote remove old"
         }
       ],
-      "allowedCommands": ["git remote", "git status", "git log"],
+      "suggestedCommands": ["git remote", "git status", "git log"],
       "startingState": {
         "servers": ["https://example.com/team/notes.git"],
         "files": { "notes.txt": "first note\n" },
@@ -51,7 +51,7 @@
       "kind": "variation",
       "title": "A different name",
       "objective": "Add https://example.com/team/notes.git as a remote called upstream.",
-      "allowedCommands": ["git remote", "git status"],
+      "suggestedCommands": ["git remote", "git status"],
       "startingState": {
         "servers": ["https://example.com/team/notes.git"],
         "files": { "notes.txt": "first note\n" },
@@ -75,7 +75,7 @@
       "kind": "variation",
       "title": "Wrong address",
       "objective": "origin points to the wrong address. Make it point to https://example.com/team/notes.git.",
-      "allowedCommands": ["git remote", "git status"],
+      "suggestedCommands": ["git remote", "git status"],
       "startingState": {
         "servers": ["https://example.com/team/notes.git"],
         "files": { "notes.txt": "first note\n" },
@@ -107,7 +107,7 @@
       "kind": "variation",
       "title": "Tidy up remotes",
       "objective": "This repository has two remotes. Remove the one called old and keep origin.",
-      "allowedCommands": ["git remote", "git status"],
+      "suggestedCommands": ["git remote", "git status"],
       "startingState": {
         "servers": ["https://example.com/team/notes.git"],
         "files": { "notes.txt": "first note\n" },

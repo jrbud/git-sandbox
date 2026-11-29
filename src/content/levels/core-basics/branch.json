@@ -32,7 +32,7 @@
           "example": "git branch -d old"
         }
       ],
-      "allowedCommands": ["git branch", "git status", "git log"],
+      "suggestedCommands": ["git branch", "git status", "git log"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": [
@@ -62,7 +62,7 @@
       "kind": "variation",
       "title": "Two branches",
       "objective": "Create two branches: bugfix and experiment.",
-      "allowedCommands": ["git branch", "git status", "git log"],
+      "suggestedCommands": ["git branch", "git status", "git log"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": ["git init", "git add .", "git commit -m \"First version\""]
@@ -86,7 +86,7 @@
       "kind": "variation",
       "title": "Clean up",
       "objective": "The branch old-idea is fully merged and no longer needed. Delete it.",
-      "allowedCommands": ["git branch", "git status", "git log"],
+      "suggestedCommands": ["git branch", "git status", "git log"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": ["git init", "git add .", "git commit -m \"First version\"", "git branch old-idea"]
@@ -110,7 +110,7 @@
       "kind": "variation",
       "title": "Branch from the past",
       "objective": "Create a branch called hotfix that points at the commit before the latest one.",
-      "allowedCommands": ["git branch", "git status", "git log"],
+      "suggestedCommands": ["git branch", "git status", "git log"],
       "startingState": {
         "files": { "app.js": "v1\n" },
         "setup": [

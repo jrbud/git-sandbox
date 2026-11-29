@@ -32,7 +32,7 @@
           "example": "git config user.name"
         }
       ],
-      "allowedCommands": ["git config", "git status", "git add", "git commit", "git log"],
+      "suggestedCommands": ["git config", "git status", "git add", "git commit", "git log"],
       "startingState": {
         "globalConfig": {},
         "files": { "a.txt": "hello\n" },
@@ -62,7 +62,7 @@
       "kind": "variation",
       "title": "For every repository",
       "objective": "Set your name and email for every repository with --global, then commit the staged file.",
-      "allowedCommands": ["git config", "git status", "git commit"],
+      "suggestedCommands": ["git config", "git status", "git commit"],
       "startingState": {
         "globalConfig": {},
         "files": { "a.txt": "hello\n" },
@@ -92,7 +92,7 @@
       "kind": "variation",
       "title": "Just this repository",
       "objective": "Commits in this repository should be authored by \"Docs Bot\". Set that name for this repository only, then commit the staged file.",
-      "allowedCommands": ["git config", "git status", "git commit", "git log"],
+      "suggestedCommands": ["git config", "git status", "git commit", "git log"],
       "startingState": {
         "files": { "guide.md": "# Guide\n" },
         "setup": ["git init", "git add guide.md"]
@@ -117,7 +117,7 @@
       "kind": "variation",
       "title": "Fix a typo",
       "objective": "Your email is set to sam@exmaple.com by mistake. Change it to sam@example.com, then commit the staged file.",
-      "allowedCommands": ["git config", "git status", "git commit", "git log"],
+      "suggestedCommands": ["git config", "git status", "git commit", "git log"],
       "startingState": {
         "globalConfig": { "user.name": "Sam", "user.email": "sam@exmaple.com" },
         "files": { "a.txt": "hello\n" },

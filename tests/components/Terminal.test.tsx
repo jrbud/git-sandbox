@@ -16,7 +16,7 @@ function Harness({ level }: { level: Level }) {
       history={state.history}
       onSubmit={(input) => dispatch({ type: 'run', input })}
       complete={(input) =>
-        completeCommand(input, { world: state.world, allowedCommands: level.allowedCommands })
+        completeCommand(input, { world: state.world, suggestedCommands: level.suggestedCommands })
       }
     />
   )
@@ -45,9 +45,16 @@ describe('Terminal', () => {
 
   it('shows a git-style error plus a plain-language explanation', async () => {
     const { user, input, log } = setup()
-    await user.type(input, 'git branch feature{Enter}')
-    expect(log).toHaveTextContent("fatal: 'git branch' is not available in this level")
-    expect(log).toHaveTextContent('Error: That')
+    await user.type(input, 'git log nope{Enter}')
+    expect(log).toHaveTextContent("fatal: ambiguous argument 'nope'")
+    expect(log).toHaveTextContent("Error: There's no branch or commit called 'nope'")
+  })
+
+  it('runs any git command, not just the ones the level is about', async () => {
+    const { user, input, log } = setup()
+    await user.type(input, 'git branch feature{Enter}git branch{Enter}')
+    expect(log).not.toHaveTextContent('not available')
+    expect(log).toHaveTextContent('feature')
   })
 
   it('calls onSubmit with exactly what was typed', async () => {
@@ -87,29 +94,28 @@ describe('Terminal history', () => {
   })
 })
 
-// Phase 2 step 4: Tab completion limited to the level's allowedCommands.
+// Phase 2 step 4: Tab completion (the level's suggested commands are listed first).
 describe('Terminal Tab completion', () => {
-  it('completes a whitelisted git command', async () => {
+  it('completes a git command', async () => {
     const { user, input } = setup()
     await user.type(input, 'git comm')
     await user.keyboard('{Tab}')
     expect(input).toHaveValue('git commit ')
   })
 
-  it('does not offer git commands the level does not allow', async () => {
+  it('completes git commands the level is not about, too', async () => {
     const { user, input } = setup()
     await user.type(input, 'git bra')
     await user.keyboard('{Tab}')
-    expect(input).toHaveValue('git bra')
+    expect(input).toHaveValue('git branch ')
   })
 
-  it('lists suggestions when several match', async () => {
+  it("lists every match, with the level's suggested commands first", async () => {
     const { user, input } = setup()
     await user.type(input, 'git ')
     await user.keyboard('{Tab}')
     const suggestions = screen.getByText('Suggestions:').parentElement!
-    expect(suggestions).toHaveTextContent(/add.*commit.*diff.*log.*status/)
-    expect(suggestions).not.toHaveTextContent('branch')
+    expect(suggestions).toHaveTextContent(/add.*commit.*diff.*log.*status.*branch/)
   })
 
   it('leaves Tab for focus movement on an empty line', async () => {
@@ -122,19 +128,14 @@ describe('Terminal Tab completion', () => {
 
 describe('completeCommand', () => {
   const level = createSampleLevel()
-  const context = { world: level.startingState, allowedCommands: level.allowedCommands }
+  const context = { world: level.startingState, suggestedCommands: level.suggestedCommands }
 
   it('offers git and the file commands for the first word', () => {
     expect(completeCommand('e', context)).toEqual({ value: 'echo ', suggestions: [] })
     expect(completeCommand('g', context).value).toBe('git ')
   })
 
-  it('offers only flags the level allows', () => {
-    const restricted = { ...context, allowedCommands: ['git commit -m'] }
-    expect(completeCommand('git commit -', restricted)).toEqual({
-      value: 'git commit -m ',
-      suggestions: [],
-    })
+  it('offers every flag of a command', () => {
     expect(completeCommand('git commit -', context).suggestions).toEqual([
       '--allow-empty',
       '-a',

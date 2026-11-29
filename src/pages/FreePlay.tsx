@@ -6,7 +6,7 @@ import { useLevelSession } from '../state/levelSession'
 
 /** A sandbox with every command unlocked, no objective and no grading. */
 export function FreePlay({ onBackToMap }: { onBackToMap?(): void }) {
-  // No allowedCommands and no successPredicate: everything is allowed and nothing is graded.
+  // No successPredicate: nothing is graded.
   const [config] = useState(() => ({ startingState: createFreePlayWorld() }))
   const [state, dispatch] = useLevelSession(config)
 

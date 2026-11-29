@@ -27,7 +27,7 @@
           "example": "git add menu.txt"
         }
       ],
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "menu.txt": "soup\n", "prices.txt": "5\n", "hours.txt": "9-5\n" },
         "setup": [
@@ -57,7 +57,7 @@
       "kind": "variation",
       "title": "A missing file",
       "objective": "A tracked file was deleted. Stage the deletion.",
-      "allowedCommands": ["git status", "git add"],
+      "suggestedCommands": ["git status", "git add"],
       "startingState": {
         "files": { "a.txt": "a\n", "b.txt": "b\n" },
         "setup": ["git init", "git add .", "git commit -m \"Add files\"", "rm b.txt"]
@@ -81,7 +81,7 @@
       "kind": "variation",
       "title": "Only what is staged",
       "objective": "Some changes are staged and some are not. Commit only the staged ones.",
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "a.txt": "a\n", "b.txt": "b\n" },
         "setup": [
@@ -113,7 +113,7 @@
       "kind": "variation",
       "title": "A clean tree",
       "objective": "Commit every change, including the new file, until git status says the working tree is clean.",
-      "allowedCommands": ["git status", "git add", "git commit"],
+      "suggestedCommands": ["git status", "git add", "git commit"],
       "startingState": {
         "files": { "a.txt": "a\n" },
         "setup": [

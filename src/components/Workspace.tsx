@@ -24,7 +24,7 @@ export function Workspace({
           history={state.history}
           onSubmit={(input) => dispatch({ type: 'run', input })}
           complete={(input) =>
-            completeCommand(input, { world, allowedCommands: state.config.allowedCommands })
+            completeCommand(input, { world, suggestedCommands: state.config.suggestedCommands })
           }
         />
         <FileEditor

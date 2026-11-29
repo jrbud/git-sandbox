@@ -27,7 +27,7 @@
           "example": "git status"
         }
       ],
-      "allowedCommands": [
+      "suggestedCommands": [
         "git push",
         "git status",
         "git log",
@@ -71,7 +71,7 @@
       "kind": "variation",
       "title": "A new branch",
       "objective": "Push your feature branch to origin and set it to track origin/feature.",
-      "allowedCommands": ["git push", "git status", "git log", "git branch"],
+      "suggestedCommands": ["git push", "git status", "git log", "git branch"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -117,7 +117,7 @@
       "kind": "variation",
       "title": "First push",
       "objective": "This repository has no remote. Add https://example.com/team/notes.git as origin and push main to it.",
-      "allowedCommands": ["git push", "git remote", "git status", "git log"],
+      "suggestedCommands": ["git push", "git remote", "git status", "git log"],
       "startingState": {
         "servers": ["https://example.com/team/notes.git"],
         "files": { "notes.txt": "first note\n" },
@@ -140,7 +140,7 @@
       "kind": "variation",
       "title": "Commit and push",
       "objective": "Commit a new file called done.txt and push it to origin.",
-      "allowedCommands": ["git push", "git status", "git log", "git add", "git commit"],
+      "suggestedCommands": ["git push", "git status", "git log", "git add", "git commit"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [

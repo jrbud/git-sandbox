@@ -23,7 +23,7 @@
           "example": "ls -a"
         }
       ],
-      "allowedCommands": ["git init", "git status"],
+      "suggestedCommands": ["git init", "git status"],
       "startingState": { "files": { "README.md": "# Notes\n" } },
       "successPredicate": { "check": "isInitialized" },
       "hints": [
@@ -39,7 +39,7 @@
       "kind": "variation",
       "title": "From an empty folder",
       "objective": "Create a repository in this empty folder, then create a file called notes.txt.",
-      "allowedCommands": ["git init", "git status"],
+      "suggestedCommands": ["git init", "git status"],
       "startingState": {},
       "successPredicate": {
         "all": [{ "check": "isInitialized" }, { "check": "fileUntracked", "path": "notes.txt" }]
@@ -57,7 +57,7 @@
       "kind": "variation",
       "title": "An existing project",
       "objective": "This project has files but no repository. Make it a repository.",
-      "allowedCommands": ["git init", "git status"],
+      "suggestedCommands": ["git init", "git status"],
       "startingState": {
         "files": {
           "index.html": "<h1>Hello</h1>\n",
@@ -79,7 +79,7 @@
       "kind": "variation",
       "title": "Init and add a file",
       "objective": "Make this folder a repository and create an empty file called TODO.",
-      "allowedCommands": ["git init", "git status"],
+      "suggestedCommands": ["git init", "git status"],
       "startingState": { "files": { "README.md": "# Plans\n" } },
       "successPredicate": {
         "all": [

@@ -23,7 +23,7 @@
           "example": "git diff poem.txt"
         }
       ],
-      "allowedCommands": ["git status", "git add", "git commit", "git diff"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git diff"],
       "startingState": {
         "files": { "poem.txt": "Roses are red\nViolets are blue\nGit is great\nAnd so are you\n" },
         "setup": [
@@ -64,7 +64,7 @@
       "kind": "variation",
       "title": "Staged changes",
       "objective": "A change to list.txt is already staged. Find the item it added, write it into item.txt, and commit everything.",
-      "allowedCommands": ["git status", "git add", "git commit", "git diff"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git diff"],
       "startingState": {
         "files": { "list.txt": "milk\neggs\n" },
         "setup": [
@@ -99,7 +99,7 @@
       "kind": "variation",
       "title": "The removed line",
       "objective": "Two files changed. Stage only the file where a line was removed.",
-      "allowedCommands": ["git status", "git add", "git diff"],
+      "suggestedCommands": ["git status", "git add", "git diff"],
       "startingState": {
         "files": { "a.txt": "one\ntwo\n", "b.txt": "x\n" },
         "setup": [
@@ -129,7 +129,7 @@
       "kind": "variation",
       "title": "The new word",
       "objective": "One word in greeting.txt changed. Write the new word into word.txt, then commit both files.",
-      "allowedCommands": ["git status", "git add", "git commit", "git diff"],
+      "suggestedCommands": ["git status", "git add", "git commit", "git diff"],
       "startingState": {
         "files": { "greeting.txt": "Hello world\n" },
         "setup": [

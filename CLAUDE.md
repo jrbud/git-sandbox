@@ -57,7 +57,7 @@ Each level should map to exactly one objective above, so coverage gaps are easy 
 
 1. **Briefing.** A short panel states the concept in plain language ("A commit is a snapshot...") and the level's objective ("Make 2 commits, then create a branch called `feature`").
 2. **Starting state.** The level loads a predefined repo state: working directory files, staging area contents, commit graph, branches, and (if relevant) a simulated remote.
-3. **Play.** The player types git commands into a terminal-style input. Only the commands/flags whitelisted for that level are accepted; anything else is explained ("not available in this level") rather than silently failing. To create and change files, the player has two always-available tools that are not limited by `allowedCommands`: a few basic file commands in the same terminal (`touch`, `echo "text" > file`, `echo "text" >> file`, `cat`, `ls`, `rm`), and a file editor panel for opening, editing, creating and deleting files. Both act on the same simulated working directory that git sees.
+3. **Play.** The player types git commands into a terminal-style input. Every simulated git command works on every level (decided after Phase 4: restricting commands per level added friction, especially once nothing was locked); the level's success predicate alone decides when it is done, and goals are written so they can only be met by using the concept being taught. Each level lists `suggestedCommands`, which Tab completion shows first. To create and change files, the player also has a few basic file commands in the same terminal (`touch`, `echo "text" > file`, `echo "text" >> file`, `cat`, `ls`, `rm`), and a file editor panel for opening, editing, creating and deleting files. Both act on the same simulated working directory that git sees.
 4. **Live visualization.** A commit graph view and a working-directory/staging-area view update after every command, so the player sees cause and effect immediately (see Section 7).
 5. **Objective check.** After each command, the engine checks the objective predicate against the simulated repo state. On success: a short explanation of *why* it worked, then "Next Level."
 6. **Hints.** A hint system reveals increasingly specific nudges (concept reminder → which command family → the exact command) if the player is stuck, without being required reading.
@@ -86,7 +86,7 @@ This is the most important constraint for Claude Code: **build the MVP with only
 **Scalability requirements for Claude Code:**
 
 - A new level = a new entry in a level-data file (or new JSON file), with no engine code changes, as long as it only uses already-supported git commands.
-- A new git command = one addition to the command-handler registry (Section 5) plus updated whitelist options — isolated from level content.
+- A new git command = one addition to the command-handler registry (Section 5), isolated from level content.
 - A new Section = a new folder/namespace of level files plus one entry in a sections manifest (id, title, description, ordered topic list). The Learn page renders sections and topics from this manifest, not from hardcoded UI.
 - Keep the "support plan" (Section 2's objectives) in sync with the level manifest so coverage gaps surface automatically (e.g., a lint script or test that checks every learning objective maps to ≥ 1 level).
 
@@ -134,7 +134,7 @@ Level {
   briefing: string                // plain-language concept explanation (main levels only)
   objective: string               // player-facing goal text
   cheatsheet: CheatsheetEntry[]    // [{ command, description, example }] -- only for "main" levels
-  allowedCommands: string[]       // whitelist, e.g. ["git init", "git add", "git commit", "git status", "git log"]
+  suggestedCommands: string[]     // the commands this level is about; only a Tab-completion hint, never a restriction
   startingState: RepoSnapshot     // initial Repo shape from Section 5
   successPredicate: Predicate     // declarative check against final Repo state (see below)
   hints: string[]                 // ordered, increasingly specific; available on main levels always, on variations hidden-by-default
@@ -161,7 +161,7 @@ Mastery model: a concept is "mastered" once all of its variation levels are comp
 - Each concept file is `{ conceptId, sectionId, title, summary, levels: [main, ...variations] }`, where `summary` is one or two sentences on what the git feature does. `sections.json` lists each section's concepts in order. The loader rejects malformed content with every problem listed by file and field, including setup commands that fail and objectives already met by the starting state.
 - No locking: every topic, lesson and practice level is always available. "Next level" goes to the next unfinished task in the same topic, then to the next topic's lesson.
 - Replaying a level keeps the best result: once a level is completed without hints, it stays recorded as hint-free.
-- Every level also carries a `solution`: a command list that solves it. It is never shown to players; tests play it under the level's own `allowedCommands` to prove the level is solvable.
+- Every level also carries a `solution`: a command list that solves it. It is never shown to players; tests play it using only the level's `suggestedCommands` to prove the level is solvable and its suggestions are accurate.
 
 **As implemented (Phase 4).** Core Basics teaches its 16 concepts in this order: init, add, commit, status, log, diff, .gitignore, config, branch, switch (checkout/switch), merge, clone, remote, push, fetch, pull. Each has one lesson and three practice levels (64 levels). `conceptObjectives.json` maps each Section 2 objective to its concepts, and every concept belongs to exactly one objective. Read-only commands (status, log, diff) are taught through goals that need their output, such as writing the number of commits into a file.
 
@@ -197,7 +197,7 @@ Page templates: every page is built from shared layout templates in `src/layouts
 
 New pages must use these templates rather than their own header or layout markup; page-level styling lives in the `.page-*` rules of `src/index.css`.
 
-Terminal behavior: feels like a real terminal, type a command, press Enter, it runs immediately and prints output. Up-arrow recalls previous commands in that level's session. Tab triggers autocomplete/suggestions limited to that level's allowed commands and relevant flags. A command outside the level's whitelist prints a realistic-looking git error plus one plain-language sentence explaining why it's unavailable here.
+Terminal behavior: feels like a real terminal, type a command, press Enter, it runs immediately and prints output. Up-arrow recalls previous commands in that level's session. Tab triggers autocomplete for every git command, flag, file, branch and remote, listing the level's suggested commands first. Nothing is blocked per level.
 
 Mistake recovery: a visible Reset Level control restores the level's starting state exactly. Command history (via up-arrow) lets the player retype/edit a previous command rather than retyping from scratch; there is no separate undo-last-command feature beyond re-running git commands to fix the state (e.g. git reset), which is itself part of what later levels teach.
 
@@ -307,15 +307,15 @@ Naming/branding, visual polish beyond the MVP palette, and any additional gamifi
 16. Implement `git push`, `git pull`, `git fetch` against a simulated remote. Test: push updates the remote's branch ref; pull/fetch bring remote commits into the local repo; pushing a non-fast-forward change errors as real git would.
 17. Implement the command-string parser (tokenizes a typed `git <verb> [args/flags]` string). Test: correctly parses a representative set of valid commands and rejects malformed ones with a clear parse error.
 18. Implement the command registry/dispatcher routing a parsed command to its handler. Test: dispatch reaches the correct handler for every command implemented in steps 2-16; an unregistered command returns a clear "not a git command" error.
-19. Implement per-level `allowedCommands` whitelist enforcement in the dispatcher. Test: a syntactically valid but non-whitelisted command is rejected with the realistic-error + plain-language-explanation pair from Section 7, while a fully unsupported command is rejected differently.
+19. Implement optional `allowedCommands` whitelist enforcement in the dispatcher (kept in the engine but not used by any level since Phase 4; see Section 3). Test: a syntactically valid but non-whitelisted command is rejected with the realistic-error + plain-language-explanation pair from Section 7, while a fully unsupported command is rejected differently.
 20. Implement the declarative predicate evaluator (Section 6's `Predicate` format) against a Repo snapshot. Test: each predicate check type (`branchExists`, `commitCount`, `headPointsTo`, etc.) correctly evaluates true/false against hand-built repo states, including a compound `all` predicate.
 
 ### Phase 2: UI Components
 
-1. Add the basic file commands to the engine (`touch`, `echo "text" > file`, `echo "text" >> file`, `cat`, `ls`, `rm`), run through the same dispatcher and always allowed regardless of a level's `allowedCommands`. Test: each command creates, overwrites, appends to, prints, lists or removes files in the simulated working directory with shell-like output and errors; any other non-git program still gets "command not found".
+1. Add the basic file commands to the engine (`touch`, `echo "text" > file`, `echo "text" >> file`, `cat`, `ls`, `rm`), run through the same dispatcher and always available. Test: each command creates, overwrites, appends to, prints, lists or removes files in the simulated working directory with shell-like output and errors; any other non-git program still gets "command not found".
 2. Build the Terminal component: input field, output log, press-Enter-to-run execution. Test: typing a command and pressing Enter calls the dispatcher and renders its output.
 3. Add command history (up-arrow recall) to the Terminal. Test: pressing up-arrow cycles through previously entered commands in order.
-4. Add Tab-completion limited to the active level's `allowedCommands` (plus the file commands). Test: Tab completes/suggests only whitelisted commands and relevant flags, not arbitrary git commands.
+4. Add Tab-completion for git commands, flags, files, branches and remotes (plus the file commands), listing the level's `suggestedCommands` first. Test: Tab completes commands and flags, and suggestions put the level's commands first.
 5. Build the CommitGraph visualization component rendering a Repo's commits/branches/HEAD as a clean node-and-line diagram. Test: renders the correct number of nodes/edges and correct HEAD marker for a sample repo state, including non-color indicators for branch identity.
 6. Build the WorkingDirectory/StagingArea view component. Test: renders correct file lists for a sample repo state across tracked/staged/untracked.
 7. Build the FileEditor panel: list working-directory files, open one, edit and save it, create a new file, delete a file. Test: saving, creating and deleting update the simulated working directory, so the change shows up in `git status` and the WorkingDirectory/StagingArea view.
@@ -333,14 +333,14 @@ Naming/branding, visual polish beyond the MVP palette, and any additional gamifi
 2. Implement mastery tracking per concept (variation completion + hint-used flag -> Mastered vs. Mastered with assistance). Test: completing all variations for a concept with no hints yields "Mastered"; completing with any hint used yields "Mastered (with assistance)".
 3. Implement loading of `sections.json` and the per-concept level manifest files (Section 6). Test: a sample manifest loads into the expected in-memory structure; a malformed manifest fails loudly with a clear error.
 4. Build the Learn page (see Section 7), rendering topics and tasks from the manifest plus current progress state (per-topic completed / total task counts, section progress bars reflecting main levels only). Test: every topic and task is available; task counts and their colours match stored progress.
-5. Build the Free Play (sandbox) screen: full command set unlocked, no objective, no grading. Test: all engine commands are available regardless of any level's whitelist, and no predicate/grading logic runs.
+5. Build the Free Play (sandbox) screen: full command set unlocked, no objective, no grading. Test: all engine commands are available and no predicate/grading logic runs.
 6. Wire the full navigation flow: level-select -> play screen -> completion -> back to level-select, including Free Play's separate entry point. Test: an end-to-end test walks this full loop for at least one concept's main level plus one variation.
 
 ### Phase 4: Core Basics Content Authoring
 
 1. Author `conceptObjectives.json`, mapping every Section 2 Core Basics learning objective to the concept id(s) that teach it.
 2. For each Core Basics concept from Section 9 (init, add, commit, status, log, diff, branch, checkout/switch, merge, clone, remote, push, pull, fetch, .gitignore, git config): author its main level (briefing, cheatsheet, objective, starting state, predicate, hints). Test per concept: the predicate is satisfiable by at least one known valid command sequence run against the engine, and unsatisfied by the starting state alone.
-3. For each concept: author 3 variation levels (no cheatsheet, hints hidden-by-default). Test per concept: same satisfiability check as above for each variation, plus confirmation that variations reuse only that concept's `allowedCommands`.
+3. For each concept: author 3 variation levels (no cheatsheet, hints hidden-by-default). Test per concept: same satisfiability check as above for each variation, plus confirmation that variations only suggest commands their lesson teaches.
 4. Write a coverage test asserting every objective in `conceptObjectives.json` maps to at least one authored level, failing CI if a gap exists.
 
 ### Phase 5: Polish & Launch Readiness

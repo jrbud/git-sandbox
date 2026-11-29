@@ -54,7 +54,7 @@ export function createSampleLevel(): Level {
         example: 'git log --oneline',
       },
     ],
-    allowedCommands: ['git status', 'git add', 'git commit', 'git log', 'git diff'],
+    suggestedCommands: ['git status', 'git add', 'git commit', 'git log', 'git diff'],
     startingState: startingWorld(),
     successPredicate: {
       all: [

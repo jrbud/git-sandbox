@@ -32,7 +32,7 @@
           "example": "git merge origin/main"
         }
       ],
-      "allowedCommands": [
+      "suggestedCommands": [
         "git fetch",
         "git status",
         "git log",
@@ -85,7 +85,7 @@
       "kind": "variation",
       "title": "A new remote branch",
       "objective": "A teammate pushed a new branch called experiment. Fetch it, then create your own experiment branch from it.",
-      "allowedCommands": ["git fetch", "git switch", "git branch", "git status", "git log"],
+      "suggestedCommands": ["git fetch", "git switch", "git branch", "git status", "git log"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -137,7 +137,7 @@
       "kind": "variation",
       "title": "Fetch, then merge",
       "objective": "Fetch the new commit from origin, then merge origin/main into your main yourself.",
-      "allowedCommands": ["git fetch", "git merge", "git status", "git log"],
+      "suggestedCommands": ["git fetch", "git merge", "git status", "git log"],
       "startingState": {
         "servers": ["https://example.com/team/project.git"],
         "setup": [
@@ -182,7 +182,7 @@
       "kind": "variation",
       "title": "Another remote",
       "objective": "This repository has a second remote called upstream. Fetch from upstream.",
-      "allowedCommands": ["git fetch", "git remote", "git status", "git log", "git branch"],
+      "suggestedCommands": ["git fetch", "git remote", "git status", "git log", "git branch"],
       "startingState": {
         "servers": [
           "https://example.com/team/project.git",

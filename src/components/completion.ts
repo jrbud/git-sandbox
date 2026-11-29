@@ -5,14 +5,14 @@ import type { World } from '../engine/types'
 export interface CompletionResult {
   /** The input with the last word completed (or extended to the longest shared prefix). */
   value: string
-  /** All candidates when more than one matches. */
+  /** All candidates when more than one matches, the level's suggested commands first. */
   suggestions: string[]
 }
 
 export interface CompletionContext {
   world: World
-  /** The level's whitelist. Omit for Free Play (everything is allowed). */
-  allowedCommands?: readonly string[]
+  /** The level's suggested commands, listed first. Every command can still be completed. */
+  suggestedCommands?: readonly string[]
 }
 
 const BRANCH_VERBS = new Set(['checkout', 'switch', 'branch', 'merge', 'log', 'push', 'pull'])
@@ -28,46 +28,22 @@ function commonPrefix(words: string[]): string {
   return prefix
 }
 
-/** Parsed allowedCommands entries for one verb: undefined means "everything is allowed". */
-function allowedExtras(verb: string, allowed: readonly string[] | undefined): string[] | undefined {
-  if (!allowed) return undefined
-  const entries = allowed
-    .map((entry) => entry.trim().split(/\s+/))
-    .filter(([program, v]) => program === 'git' && v === verb)
-  if (entries.some((entry) => entry.length === 2)) return undefined
-  return entries.flatMap((entry) => entry.slice(2))
+/** The git verbs named in a level's suggested commands, e.g. "git commit -m" -> "commit". */
+function suggestedVerbs(suggested: readonly string[] | undefined): Set<string> {
+  return new Set(
+    (suggested ?? [])
+      .map((entry) => entry.trim().split(/\s+/))
+      .filter(([program, verb]) => program === 'git' && verb)
+      .map(([, verb]) => verb),
+  )
 }
 
-function allowedVerbs(allowed: readonly string[] | undefined): string[] {
-  if (!allowed) return [...commandRegistry.keys()]
-  return [
-    ...new Set(
-      allowed
-        .map((entry) => entry.trim().split(/\s+/))
-        .filter(([program, verb]) => program === 'git' && verb)
-        .map(([, verb]) => verb),
-    ),
-  ]
-}
-
-function gitArgumentCandidates(
-  verb: string,
-  position: number,
-  context: CompletionContext,
-): string[] {
+function gitArgumentCandidates(verb: string, position: number, world: World): string[] {
   const definition = commandRegistry.get(verb)
   if (!definition) return []
-  const repo = context.world.repo
-  const extras = allowedExtras(verb, context.allowedCommands)
-  const candidates: string[] = []
-
-  if (extras === undefined) {
-    candidates.push(...Object.keys(definition.flags))
-    if (position === 2) candidates.push(...(definition.subcommands ?? []))
-  } else {
-    candidates.push(...extras.filter((e) => e.startsWith('-')))
-    if (position === 2) candidates.push(...extras.filter((e) => !e.startsWith('-')))
-  }
+  const repo = world.repo
+  const candidates = [...Object.keys(definition.flags)]
+  if (position === 2) candidates.push(...(definition.subcommands ?? []))
   if (BRANCH_VERBS.has(verb))
     candidates.push(...repo.branches.keys(), ...repo.remoteBranches.keys())
   if (REMOTE_VERBS.has(verb) && verb !== 'remote') candidates.push(...repo.remotes.keys())
@@ -77,8 +53,9 @@ function gitArgumentCandidates(
 }
 
 /**
- * Tab completion for the terminal. Only offers git commands and flags the level allows, plus
- * the always-available file commands and the names of files, branches and remotes.
+ * Tab completion for the terminal: git commands and their flags, the file commands, and the
+ * names of files, branches and remotes. Nothing is restricted; the level's suggested commands
+ * are just listed first.
  */
 export function completeCommand(input: string, context: CompletionContext): CompletionResult {
   const leading = input.match(/^\s*/)![0]
@@ -87,6 +64,10 @@ export function completeCommand(input: string, context: CompletionContext): Comp
   const partial = words.at(-1) ?? ''
   const position = words.length - 1
   const before = input.slice(0, input.length - partial.length)
+  const preferred =
+    position === 1 && words[0] === 'git'
+      ? suggestedVerbs(context.suggestedCommands)
+      : new Set<string>()
 
   let candidates: string[]
   if (position === 0) {
@@ -94,8 +75,8 @@ export function completeCommand(input: string, context: CompletionContext): Comp
   } else if (words[0] === 'git') {
     candidates =
       position === 1
-        ? allowedVerbs(context.allowedCommands)
-        : gitArgumentCandidates(words[1], position, context)
+        ? [...commandRegistry.keys()]
+        : gitArgumentCandidates(words[1], position, context.world)
   } else if (
     SHELL_FILE_COMMANDS.has(words[0]) ||
     words.slice(0, -1).some((w) => w.startsWith('>'))
@@ -105,7 +86,9 @@ export function completeCommand(input: string, context: CompletionContext): Comp
     candidates = []
   }
 
-  const matches = [...new Set(candidates)].filter((c) => c.startsWith(partial)).sort()
+  const matches = [...new Set(candidates)]
+    .filter((c) => c.startsWith(partial))
+    .sort((a, b) => Number(preferred.has(b)) - Number(preferred.has(a)) || a.localeCompare(b))
   if (matches.length === 0) return { value: input, suggestions: [] }
   if (matches.length === 1) return { value: `${before}${matches[0]} `, suggestions: [] }
   return { value: `${before}${commonPrefix(matches)}`, suggestions: matches }

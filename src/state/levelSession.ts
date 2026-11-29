@@ -33,7 +33,8 @@ export type SessionAction =
 /** What a session needs. A Level satisfies this; Free Play omits the whitelist and goal. */
 export interface SessionConfig {
   startingState: World
-  allowedCommands?: readonly string[]
+  /** Commands to suggest first in Tab completion. Nothing is restricted. */
+  suggestedCommands?: readonly string[]
   successPredicate?: Predicate
   hints?: readonly string[]
 }
@@ -63,9 +64,8 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       const input = action.input
       const history = input.trim() === '' ? state.history : [...state.history, input]
       if (input.trim() === 'clear') return { ...state, history, log: [] }
-      const result = runCommand(state.world, input, {
-        allowedCommands: state.config.allowedCommands,
-      })
+      // Every command works on every level; the level's goal decides when it is done.
+      const result = runCommand(state.world, input)
       const entry: LogEntry = result.ok
         ? { id: state.nextId, input, output: result.output }
         : { id: state.nextId, input, output: '', error: result.error }
