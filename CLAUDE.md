@@ -193,7 +193,7 @@ Page templates: every page is built from shared layout templates in `src/layouts
 
 - `AppShell`: the frame around every page (skip link, top bar, main area, focus moved to the new page on navigation).
 - `PageLayout`: the template for every page: title, at most one short subtitle line, action buttons on the right, then the content.
-- `WorkspacePageLayout`: `PageLayout` plus the shared workspace (terminal, file editor, commit graph, file status), used by lessons, practice levels and Free Play.
+- `WorkspacePageLayout`: `PageLayout` plus the shared workspace (terminal, commit graph, file status, file editor), used by lessons, practice levels and Free Play. Lessons and practice levels get two columns: task information on the left (goal, description, commands, hints, result) and the workspace on the right (terminal across the top, commit graph and file status side by side, file editor below). Free Play has no task information, so its workspace takes the full width. On narrow screens the columns stack.
 
 New pages must use these templates rather than their own header or layout markup; page-level styling lives in the `.page-*` rules of `src/index.css`.
 

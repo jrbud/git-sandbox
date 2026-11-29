@@ -49,3 +49,35 @@ describe('every page uses the shared templates', () => {
     expect(container.querySelector('.page .play-grid')).not.toBeNull()
   })
 })
+
+describe('WorkspacePageLayout columns', () => {
+  it('puts task information on the left and the workspace on the right for levels', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    await screen.findByRole('heading', { name: 'Choose a topic' })
+    await selectTopic(user, 'alpha')
+    await user.click(startButton(/^Start Lesson:/))
+
+    const info = screen.getByRole('complementary', { name: 'Task' })
+    expect(info).toHaveTextContent(/^Goal:/)
+    expect(within(info).getByRole('table', { name: 'Commands' })).toBeInTheDocument()
+    expect(within(info).getByRole('button', { name: /Show a hint/ })).toBeInTheDocument()
+
+    const main = container.querySelector('.workspace-split > .workspace-main')!
+    expect(
+      within(main as HTMLElement).getByRole('region', { name: 'Terminal' }),
+    ).toBeInTheDocument()
+    expect(
+      within(main as HTMLElement).getByRole('region', { name: 'File editor' }),
+    ).toBeInTheDocument()
+    expect(within(info).queryByRole('region', { name: 'Terminal' })).not.toBeInTheDocument()
+  })
+
+  it('gives Free Play the full width, since it has no task information', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
+    await user.click(await screen.findByRole('button', { name: 'Free Play' }))
+    expect(container.querySelector('.workspace-split')).toBeNull()
+    expect(screen.queryByRole('complementary', { name: 'Task' })).not.toBeInTheDocument()
+  })
+})

@@ -39,7 +39,6 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
   return (
     <WorkspacePageLayout
       title={level.title}
-      subtitle={<ObjectiveBanner objective={level.objective} completed={completed} />}
       actionsLabel="Level tools"
       actions={
         <>
@@ -54,6 +53,7 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
       state={state}
       dispatch={dispatch}
     >
+      <ObjectiveBanner objective={level.objective} completed={completed} />
       {level.kind === 'main' && level.briefing && <p className="play-briefing">{level.briefing}</p>}
       {level.kind === 'main' && <CommandsPanel entries={level.cheatsheet} />}
       <HintPanel

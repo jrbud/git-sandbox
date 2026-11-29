@@ -6,14 +6,15 @@ import { PageLayout, type PageLayoutProps } from './PageLayout'
 export interface WorkspacePageLayoutProps extends Omit<PageLayoutProps, 'children'> {
   state: SessionState
   dispatch: Dispatch<SessionAction>
-  /** Anything shown between the header and the workspace (briefing, hints, results). */
+  /** Information about the task (goal, description, commands, hints, result). */
   children?: ReactNode
 }
 
 /**
- * The template for pages where the player types commands: a page header, optional content,
- * then the shared workspace (terminal, file editor, commit graph and file status). Used by
- * lessons, practice levels and Free Play.
+ * The template for pages where the player types commands. With task information (lessons and
+ * practice levels) the page has two columns: the information on the left, the workspace
+ * (terminal, commit graph, file status and file editor) on the right. Without it (Free Play)
+ * the workspace takes the full width.
  */
 export function WorkspacePageLayout({
   state,
@@ -21,10 +22,19 @@ export function WorkspacePageLayout({
   children,
   ...page
 }: WorkspacePageLayoutProps) {
+  const workspace = <Workspace state={state} dispatch={dispatch} />
   return (
     <PageLayout {...page}>
-      {children && <div className="workspace-extras">{children}</div>}
-      <Workspace state={state} dispatch={dispatch} />
+      {children ? (
+        <div className="workspace-split">
+          <aside className="workspace-info" aria-label="Task">
+            {children}
+          </aside>
+          <div className="workspace-main">{workspace}</div>
+        </div>
+      ) : (
+        workspace
+      )}
     </PageLayout>
   )
 }
