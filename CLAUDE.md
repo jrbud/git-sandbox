@@ -150,7 +150,7 @@ Predicate (declarative, not code, so content stays data-only):
 
 Manifest files (per Section 4's scalability requirement):
 
-- `sections.json` -- ordered list of sections with id, title, description and topics.
+- `sections.json` -- ordered list of sections with id, title, description and topics. A section that is planned but not built yet lists `comingSoon` topic titles instead of `concepts`; the Learn page shows them as "Coming soon" stand-ins with no progress bar. Collaboration and Advanced are listed this way until their levels exist; building one means replacing its `comingSoon` list with real concepts.
 - `levels/<sectionId>/<conceptId>.json` -- one file per concept, containing its main level plus all variation levels.
 - A `conceptObjectives.json` mapping each Section 2 learning objective to the concept id(s) that teach it, so a test can assert full coverage.
 

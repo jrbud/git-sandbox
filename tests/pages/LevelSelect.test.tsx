@@ -165,3 +165,37 @@ describe('LevelSelect', () => {
     expect(topicLink('beta')).toHaveAttribute('href', '#/learn/beta')
   })
 })
+
+describe('LevelSelect coming-soon sections', () => {
+  it('shows planned topics as stand-ins that cannot be opened', () => {
+    const withPlanned = {
+      ...catalog,
+      sections: [
+        ...catalog.sections,
+        {
+          id: 'future',
+          title: 'Future',
+          description: 'Later.',
+          conceptIds: [],
+          comingSoon: ['Stash', 'Tags'],
+        },
+      ],
+    }
+    render(
+      <LevelSelect
+        catalog={withPlanned}
+        progress={emptyProgress()}
+        selectedTopic="alpha"
+        onSelectTopic={() => {}}
+        onSelectLevel={() => {}}
+        onFreePlay={() => {}}
+      />,
+    )
+    const section = screen.getByRole('region', { name: 'Future' })
+    const standIns = within(section).getAllByTestId('coming-soon-topic')
+    expect(standIns.map((s) => s.textContent)).toEqual(['StashComing soon', 'TagsComing soon'])
+    expect(within(section).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(section).queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+})

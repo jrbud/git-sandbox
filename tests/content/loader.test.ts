@@ -221,3 +221,39 @@ describe('the real content files', () => {
     expect(catalog.levels.size).toBeGreaterThan(0)
   })
 })
+
+describe('coming-soon sections', () => {
+  const withPlanned = (planned: Record<string, unknown>) => ({
+    sections: [
+      ...sections.sections,
+      { id: 'future', title: 'Future', description: 'Later.', ...planned },
+    ],
+  })
+
+  it('loads a section that only lists planned topic titles', () => {
+    const catalog = loadContent(withPlanned({ comingSoon: ['Stash', 'Tags'] }), files())
+    const future = catalog.sections.find((s) => s.id === 'future')!
+    expect(future.comingSoon).toEqual(['Stash', 'Tags'])
+    expect(future.conceptIds).toEqual([])
+  })
+
+  it('rejects an empty list, or a section with both concepts and comingSoon', () => {
+    expect(problems(withPlanned({ comingSoon: [] }), files())).toContain(
+      'sections.json: sections[1]: "comingSoon" must be a non-empty array of topic titles',
+    )
+    expect(
+      problems(withPlanned({ comingSoon: ['Stash'], concepts: ['commit'] }), files()),
+    ).toContain(
+      'sections.json: sections[1]: a section has either "concepts" or "comingSoon", not both',
+    )
+  })
+
+  it('lists Collaboration and Advanced as coming soon in the real content', () => {
+    const real = getCatalog()
+    expect(real.sections.map((s) => [s.id, s.comingSoon?.length ?? 0])).toEqual([
+      ['core-basics', 0],
+      ['collaboration', 5],
+      ['advanced', 6],
+    ])
+  })
+})

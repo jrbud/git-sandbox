@@ -55,6 +55,11 @@ export interface Section {
   description: string
   /** Concepts (topics) in the order they are listed and suggested. */
   conceptIds: string[]
+  /**
+   * Titles of topics planned for a section that has no levels yet. Shown on the Learn page as
+   * "Coming soon" stand-ins. A section has either concepts or comingSoon topics, not both.
+   */
+  comingSoon?: string[]
 }
 
 /** Everything loaded from the content files. */

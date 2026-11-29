@@ -41,7 +41,15 @@ function parseSections(raw: unknown, problems: string[]): Section[] {
       return
     }
     requireStrings(value, ['id', 'title', 'description'], where, problems)
-    if (!isStringArray(value.concepts) || value.concepts.length === 0) {
+    const comingSoon = value.comingSoon
+    if (comingSoon !== undefined) {
+      if (!isStringArray(comingSoon) || comingSoon.length === 0) {
+        problems.push(`${where}: "comingSoon" must be a non-empty array of topic titles`)
+      }
+      if (value.concepts !== undefined) {
+        problems.push(`${where}: a section has either "concepts" or "comingSoon", not both`)
+      }
+    } else if (!isStringArray(value.concepts) || value.concepts.length === 0) {
       problems.push(`${where}: "concepts" must be a non-empty array of concept ids`)
     }
     if (sections.some((s) => s.id === value.id))
@@ -51,6 +59,7 @@ function parseSections(raw: unknown, problems: string[]): Section[] {
       title: String(value.title),
       description: String(value.description),
       conceptIds: isStringArray(value.concepts) ? value.concepts : [],
+      ...(isStringArray(comingSoon) ? { comingSoon } : {}),
     })
   })
   return sections

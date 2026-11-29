@@ -22,6 +22,31 @@
         "fetch",
         "pull"
       ]
+    },
+    {
+      "id": "collaboration",
+      "title": "Collaboration",
+      "description": "Working with others.",
+      "comingSoon": [
+        "Forks",
+        "Pull requests",
+        "Merge conflicts",
+        "Code review",
+        "Origin and upstream"
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Advanced",
+      "description": "Rewriting and inspecting history.",
+      "comingSoon": [
+        "Reset and revert",
+        "Interactive rebase",
+        "Cherry-pick",
+        "Stash",
+        "Tags",
+        "Bisect"
+      ]
     }
   ]
 }

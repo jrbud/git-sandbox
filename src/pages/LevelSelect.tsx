@@ -198,8 +198,32 @@ export function LevelSelect({
       <div className="learn-layout">
         <nav className="topic-list" aria-label="Topics">
           {catalog.sections.map((section) => {
-            const { completed, total } = sectionProgress(section, catalog, progress)
             const headingId = `section-${section.id}`
+            if (section.comingSoon) {
+              // A planned section with no levels yet: stand-in entries, no progress bar.
+              return (
+                <section
+                  key={section.id}
+                  className="topic-section is-coming-soon"
+                  aria-labelledby={headingId}
+                >
+                  <h2 id={headingId} className="topic-section-title">
+                    {section.title}
+                  </h2>
+                  <ul className="topic-items">
+                    {section.comingSoon.map((title) => (
+                      <li key={title}>
+                        <span className="topic-link is-coming-soon" data-testid="coming-soon-topic">
+                          <span className="topic-name">{title}</span>
+                          <span className="topic-count">Coming soon</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            }
+            const { completed, total } = sectionProgress(section, catalog, progress)
             return (
               <section key={section.id} className="topic-section" aria-labelledby={headingId}>
                 <h2 id={headingId} className="topic-section-title">

@@ -697,6 +697,26 @@ textarea {
   font-weight: 700;
 }
 
+/* Stand-ins for topics in sections that are not built yet. */
+.topic-link.is-coming-soon {
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.topic-link.is-coming-soon:hover {
+  background: transparent;
+}
+
+.topic-link.is-coming-soon .topic-name {
+  font-weight: 400;
+}
+
+.topic-link.is-coming-soon .topic-count {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
 .topic-count {
   margin-left: auto;
   font-weight: 700;
