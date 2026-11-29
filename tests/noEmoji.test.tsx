@@ -37,7 +37,6 @@ describe('no emojis', () => {
 
     await selectTopic(user, 'alpha')
     await user.click(screen.getByRole('button', { name: /^Start Lesson: alpha main/ }))
-    await user.click(screen.getByRole('button', { name: /Cheatsheet/ }))
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))
     const input = screen.getByRole('textbox', { name: 'Command' })
     for (const line of ['git nope', ...SOLUTION]) await user.type(input, `${line}{Enter}`)

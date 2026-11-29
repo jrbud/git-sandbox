@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { Cheatsheet } from '../../src/components/Cheatsheet'
+import { CommandsPanel } from '../../src/components/CommandTable'
 import { FileEditor } from '../../src/components/FileEditor'
 import { FileStatus } from '../../src/components/FileStatus'
 import { HintPanel } from '../../src/components/HintPanel'
@@ -84,25 +84,25 @@ describe('FileEditor', () => {
   })
 })
 
-// Phase 2 step 8: the Cheatsheet panel.
-describe('Cheatsheet', () => {
+// Phase 2 step 8: the commands panel (always visible on lessons; replaced the cheatsheet toggle).
+describe('CommandsPanel', () => {
   const entries = createSampleLevel().cheatsheet
 
-  it('opens and closes with its toggle', async () => {
-    const user = userEvent.setup()
-    render(<Cheatsheet entries={entries} />)
-    const toggle = screen.getByRole('button', { name: /Cheatsheet/ })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('table')).toHaveTextContent('git add <file>')
-    await user.click(toggle)
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  it('shows every command in a two-column table, with no toggle', () => {
+    render(<CommandsPanel entries={entries} />)
+    const table = screen.getByRole('table', { name: 'Commands' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Command', 'What it does'])
+    expect(within(table).getAllByRole('row')).toHaveLength(entries.length + 1)
+    expect(table).toHaveTextContent('git add <file>')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('renders nothing for levels without a cheatsheet', () => {
-    const { container } = render(<Cheatsheet entries={[]} />)
+  it('renders nothing for levels without commands', () => {
+    const { container } = render(<CommandsPanel entries={[]} />)
     expect(container).toBeEmptyDOMElement()
   })
 })

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { CommandTable } from '../components/CommandTable'
 import {
   mainLevel,
   variations,
@@ -131,24 +132,7 @@ function TopicDetails({
           <h3 id="topic-commands-title" className="concept-info-title">
             Commands
           </h3>
-          <table className="command-table" aria-labelledby="topic-commands-title">
-            <thead>
-              <tr>
-                <th scope="col">Command</th>
-                <th scope="col">What it does</th>
-              </tr>
-            </thead>
-            <tbody>
-              {commands.map((entry) => (
-                <tr key={entry.command}>
-                  <td>
-                    <code>{entry.command}</code>
-                  </td>
-                  <td>{entry.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <CommandTable entries={commands} labelledBy="topic-commands-title" />
         </>
       )}
       <h3 id="topic-tasks-title" className="concept-info-title">

@@ -529,35 +529,6 @@ textarea {
 
 /* Cheatsheet and hints */
 
-.cheatsheet-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.4rem);
-  z-index: 5;
-  width: min(42rem, 90vw);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
-}
-
-.cheatsheet-panel table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-.cheatsheet-panel th,
-.cheatsheet-panel td {
-  text-align: left;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: top;
-}
-
-.cheatsheet-panel th {
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
 .hint-panel {
   display: flex;
   flex-direction: column;

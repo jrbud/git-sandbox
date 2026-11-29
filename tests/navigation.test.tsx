@@ -48,7 +48,7 @@ describe('navigation', () => {
 
     // A practice level, then "Next level" goes straight to the other practice level.
     await user.click(startButton(/^Start Practice 1/))
-    expect(screen.queryByRole('button', { name: /Cheatsheet/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Commands' })).not.toBeInTheDocument()
     await solve(user)
     await user.click(screen.getByRole('button', { name: /Next level/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'alpha practice 2' })).toBeInTheDocument()

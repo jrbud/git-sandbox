@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Cheatsheet } from '../components/Cheatsheet'
+import { CommandsPanel } from '../components/CommandTable'
 import { HintPanel } from '../components/HintPanel'
 import { ObjectiveBanner } from '../components/ObjectiveBanner'
 import { ResetButton } from '../components/ResetButton'
@@ -48,7 +48,6 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
               Back to topics
             </button>
           )}
-          {level.kind === 'main' && <Cheatsheet entries={level.cheatsheet} />}
           <ResetButton onReset={() => dispatch({ type: 'reset' })} />
         </>
       }
@@ -56,6 +55,7 @@ export function PlayScreen({ level, onComplete, onNextLevel, onBackToMap }: Play
       dispatch={dispatch}
     >
       {level.kind === 'main' && level.briefing && <p className="play-briefing">{level.briefing}</p>}
+      {level.kind === 'main' && <CommandsPanel entries={level.cheatsheet} />}
       <HintPanel
         hints={level.hints}
         kind={level.kind}

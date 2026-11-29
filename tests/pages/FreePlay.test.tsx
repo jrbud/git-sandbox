@@ -57,7 +57,7 @@ describe('Free Play', () => {
     render(<FreePlay onBackToMap={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Free Play' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Hints' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Cheatsheet/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Commands' })).not.toBeInTheDocument()
     const input = screen.getByRole('textbox', { name: 'Command' })
     await user.type(input, `git clone ${PLAYGROUND_URL}{Enter}git switch -c idea{Enter}`)
     expect(screen.getByRole('log')).toHaveTextContent("Switched to a new branch 'idea'")

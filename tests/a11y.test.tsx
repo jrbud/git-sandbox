@@ -56,7 +56,6 @@ describe('accessibility', () => {
         <PlayScreen level={createSampleLevel()} onNextLevel={() => {}} />
       </ThemeProvider>,
     )
-    await user.click(screen.getByRole('button', { name: /Cheatsheet/ }))
     await user.click(screen.getByRole('button', { name: /Show a hint/ }))
     await user.click(screen.getByRole('button', { name: 'README.md' }))
     const input = screen.getByRole('textbox', { name: 'Command' })
@@ -108,8 +107,7 @@ describe('keyboard navigation', () => {
     expect(position(/Skip to content/)).toBe(0)
     expect(position(/Switch to light theme/)).toBeGreaterThan(position(/Skip to content/))
     expect(position(/Back to topics/)).toBeGreaterThan(position(/Switch to light theme/))
-    expect(position(/Cheatsheet/)).toBeGreaterThan(position(/Back to topics/))
-    expect(position(/Reset level/)).toBeGreaterThan(position(/Cheatsheet/))
+    expect(position(/Reset level/)).toBeGreaterThan(position(/Back to topics/))
     expect(position(/Show a hint/)).toBeGreaterThan(position(/Reset level/))
     // The terminal input is reachable, and Tab on an empty line moves on to the file editor.
     const terminalIndex = position(/^input:Type a command/)
@@ -119,9 +117,7 @@ describe('keyboard navigation', () => {
 
   it('every action works from the keyboard alone', async () => {
     const { user } = await openFirstLesson()
-    screen.getByRole('button', { name: /Cheatsheet/ }).focus()
-    await user.keyboard('{Enter}')
-    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Commands' })).toBeInTheDocument()
     screen.getByRole('textbox', { name: 'Command' }).focus()
     await user.keyboard('echo hi > notes.txt{Enter}')
     screen.getByRole('button', { name: /Reset level/ }).focus()

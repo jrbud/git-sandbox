@@ -1,2 +1,2 @@
-/** React UI components: Terminal, CommitGraph, Cheatsheet, LevelSelectMap, HintPanel, etc. */
+/** React UI components: Terminal, CommitGraph, CommandTable, HintPanel, etc. */
 export const MODULE_NAME = 'components'
