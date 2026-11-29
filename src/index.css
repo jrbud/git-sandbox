@@ -233,6 +233,15 @@ textarea {
   max-width: 75ch;
 }
 
+/* The lesson's commands sit with its description, with no box of their own. */
+.level-commands {
+  max-width: 75ch;
+}
+
+.level-commands .concept-info-title {
+  margin-top: 0.25rem;
+}
+
 .play-grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

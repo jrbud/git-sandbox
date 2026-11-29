@@ -35,13 +35,16 @@ export function CommandTable({
   )
 }
 
-/** An always-visible "Commands" panel. Renders nothing for levels without commands (practice). */
+/**
+ * The lesson's always-visible "Commands" list, shown right under the lesson description with no
+ * box of its own. Renders nothing for levels without commands (practice levels).
+ */
 export function CommandsPanel({ entries }: { entries?: CheatsheetEntry[] }) {
   const headingId = useId()
   if (!entries || entries.length === 0) return null
   return (
-    <section className="panel commands-panel" aria-labelledby={headingId}>
-      <h2 id={headingId} className="panel-title">
+    <section className="level-commands" aria-labelledby={headingId}>
+      <h2 id={headingId} className="concept-info-title">
         Commands
       </h2>
       <CommandTable entries={entries} labelledBy={headingId} />
