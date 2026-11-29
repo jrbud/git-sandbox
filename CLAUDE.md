@@ -179,11 +179,14 @@ Main screens:
 
 Page URLs and navigation: every page has its own URL, so links can be shared and bookmarked and the browser's Back and Forward buttons work. URLs use the hash, which works on any static host (GitHub Pages, Vercel) with no server rewrite rules:
 
-- `#/` (or no hash): the level list
-- `#/level/<levelId>`: a lesson or practice level, e.g. `#/level/core.init.main`
+- `#/learn`: the Learn tab, listing every topic and its tasks (a bare URL or `#/` redirects here)
+- `#/learn/<topic>/lesson`: a topic's lesson, e.g. `#/learn/init/lesson`
+- `#/learn/<topic>/practice-<n>`: a practice task, numbered from 1, e.g. `#/learn/init/practice-1`
 - `#/free-play`: Free Play
 
-Moving between pages adds a browser history entry. A link to a level that does not exist or is still locked sends the player back to the level list. A new page type must get its own route in `src/routing/route.ts`.
+The topic is the concept id (its file name in `levels/<section>/`). The level list lives under `/learn` because it will become the Learn tab of a larger site; future tabs get their own top-level route.
+
+Moving between pages adds a browser history entry. A link to a task that does not exist or is still locked sends the player back to `#/learn`. A new page type must get its own route in `src/routing/route.ts`.
 
 Page templates: every page is built from shared layout templates in `src/layouts/`, so a layout change is made once, not on every page.
 

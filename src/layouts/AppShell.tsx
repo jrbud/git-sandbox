@@ -33,7 +33,7 @@ export function AppShell({ pageKey, children }: { pageKey: string; children: Rea
         Skip to content
       </a>
       <header className="app-header">
-        <a className="app-title" href={routeHref({ name: 'levels' })}>
+        <a className="app-title" href={routeHref({ name: 'learn' })}>
           Git Quest
         </a>
         <ThemeToggle />

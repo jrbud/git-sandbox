@@ -125,12 +125,12 @@ describe('page URLs', () => {
     const user = userEvent.setup()
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     await screen.findByRole('heading', { name: 'Choose a level' })
-    expect(window.location.hash).toBe('')
+    expect(window.location.hash).toBe('#/learn')
     await openConcept(user, 'alpha')
     await user.click(startButton('alpha', /^Start Lesson:/))
-    expect(window.location.hash).toBe('#/level/alpha.main')
+    expect(window.location.hash).toBe('#/learn/alpha/lesson')
     await user.click(screen.getByRole('button', { name: 'Back to levels' }))
-    expect(window.location.hash).toBe('#/')
+    expect(window.location.hash).toBe('#/learn')
     await user.click(screen.getByRole('button', { name: 'Free Play' }))
     expect(window.location.hash).toBe('#/free-play')
   })
@@ -154,14 +154,26 @@ describe('page URLs', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Free Play' })).toBeInTheDocument()
   })
 
+  it('opens a practice task from its /learn/<topic>/practice-<n> link', async () => {
+    window.history.replaceState(null, '', '/#/learn/alpha/practice-2')
+    const store = new MemoryProgressStore({
+      version: 1,
+      levels: { 'alpha.main': { completed: true, hintUsed: false } },
+    })
+    render(<App catalog={makeCatalog()} store={store} />)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'alpha practice 2' }),
+    ).toBeInTheDocument()
+  })
+
   it('sends links to locked or unknown levels back to the level list', async () => {
-    window.history.replaceState(null, '', '/#/level/beta.main')
+    window.history.replaceState(null, '', '/#/learn/beta/lesson')
     const { unmount } = render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
-    expect(window.location.hash).toBe('#/')
+    expect(window.location.hash).toBe('#/learn')
     unmount()
 
-    window.history.replaceState(null, '', '/#/level/no-such-level')
+    window.history.replaceState(null, '', '/#/learn/no-such-topic/lesson')
     render(<App catalog={makeCatalog()} store={new MemoryProgressStore()} />)
     expect(await screen.findByRole('heading', { name: 'Choose a level' })).toBeInTheDocument()
   })

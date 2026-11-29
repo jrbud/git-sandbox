@@ -5,6 +5,7 @@ import { AppShell } from './layouts/AppShell'
 import { FreePlay } from './pages/FreePlay'
 import { LevelSelect } from './pages/LevelSelect'
 import { PlayScreen } from './pages/PlayScreen'
+import { routeForLevel, levelForTask } from './routing/levelRoutes'
 import { routeHref } from './routing/route'
 import { useRoute } from './routing/useRoute'
 import { createDefaultProgressStore, type ProgressStore } from './state/progress'
@@ -17,38 +18,44 @@ import { ThemeProvider } from './theme/ThemeProvider'
 function Game({ catalog }: { catalog: ContentCatalog }) {
   const { progress, loaded, recordCompletion } = useProgress()
   const [route, navigate] = useRoute()
-  const toLevels = () => navigate({ name: 'levels' })
+  const toLearn = () => navigate({ name: 'learn' })
+  const openLevel = (levelId: string) => navigate(routeForLevel(catalog, levelId))
 
-  // A link to a level that doesn't exist, or isn't unlocked yet, goes back to the level list.
-  const level = route.name === 'level' ? catalog.levels.get(route.levelId) : undefined
-  const unavailable =
-    loaded && route.name === 'level' && (!level || !isLevelUnlocked(level, catalog, progress))
+  // Show the canonical address, e.g. a bare URL or #/ becomes #/learn.
   useEffect(() => {
-    if (unavailable) navigate({ name: 'levels' }, { replace: true })
+    if (window.location.hash !== routeHref(route)) navigate(route, { replace: true })
+  }, [route, navigate])
+
+  // A link to a task that doesn't exist, or isn't unlocked yet, goes back to the Learn page.
+  const level = route.name === 'task' ? levelForTask(catalog, route.topic, route.task) : undefined
+  const unavailable =
+    loaded && route.name === 'task' && (!level || !isLevelUnlocked(level, catalog, progress))
+  useEffect(() => {
+    if (unavailable) navigate({ name: 'learn' }, { replace: true })
   }, [unavailable, navigate])
 
   let page
   if (!loaded) {
     page = <p className="panel-empty">Loading your progress…</p>
-  } else if (route.name === 'level' && level && !unavailable) {
+  } else if (route.name === 'task' && level && !unavailable) {
     const next = nextLevel(level, catalog, progress)
     page = (
       <PlayScreen
         key={level.id}
         level={level}
         onComplete={(result) => recordCompletion(level.id, result)}
-        onNextLevel={next ? () => navigate({ name: 'level', levelId: next.id }) : undefined}
-        onBackToMap={toLevels}
+        onNextLevel={next ? () => openLevel(next.id) : undefined}
+        onBackToMap={toLearn}
       />
     )
   } else if (route.name === 'free-play') {
-    page = <FreePlay onBackToMap={toLevels} />
+    page = <FreePlay onBackToMap={toLearn} />
   } else {
     page = (
       <LevelSelect
         catalog={catalog}
         progress={progress}
-        onSelectLevel={(levelId) => navigate({ name: 'level', levelId })}
+        onSelectLevel={openLevel}
         onFreePlay={() => navigate({ name: 'free-play' })}
       />
     )
