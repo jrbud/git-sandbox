@@ -27,7 +27,7 @@ export const cloneCommand: CommandDefinition = {
     if (world.repo.initialized || world.repo.workingDirectory.size > 0) {
       throw new GitError(
         `fatal: destination path '${name}' already exists and is not an empty directory.`,
-        'In Git Quest you work with one repository at a time, so clone into an empty folder.',
+        'In Git Sandbox you work with one repository at a time, so clone into an empty folder.',
       )
     }
     const server = world.servers.get(url)

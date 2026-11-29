@@ -10,8 +10,8 @@ export const initCommand: CommandDefinition = {
   run(world, args) {
     if (args.positionals.length > 0) {
       throw new GitError(
-        `fatal: cannot create '${args.positionals[0]}': Git Quest only supports 'git init' in the current folder`,
-        'In Git Quest you work in a single folder, so run git init with nothing after it.',
+        `fatal: cannot create '${args.positionals[0]}': Git Sandbox only supports 'git init' in the current folder`,
+        'In Git Sandbox you work in a single folder, so run git init with nothing after it.',
         'usage',
       )
     }

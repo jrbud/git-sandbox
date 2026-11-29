@@ -46,7 +46,7 @@ export const pullCommand: CommandDefinition = {
       const upstream = branch ? repo.upstreams.get(branch) : undefined
       if (upstream?.remote !== remoteName) {
         throw new GitError(
-          `fatal: Git Quest needs a branch name: git pull ${remoteName} <branch>`,
+          `fatal: Git Sandbox needs a branch name: git pull ${remoteName} <branch>`,
           `Say which branch on '${remoteName}' to pull, like git pull ${remoteName} main.`,
           'usage',
         )

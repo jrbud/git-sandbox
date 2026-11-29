@@ -1,12 +1,12 @@
-# Git Quest — Project Spec for Claude Code
+# Git Sandbox — Project Spec for Claude Code
 
 Nov 26, 2026 · @Jeremy
 
-Git Quest is a browser-based, puzzle-style game that teaches Git and GitHub concepts through short levels, each built around one command or idea. It targets general beginners, simulates git entirely in-browser (no real repos on a server), and is architected from day one to scale from core basics into collaboration and advanced sections.&#32;
+Git Sandbox is a browser-based, puzzle-style game that teaches Git and GitHub concepts through short levels, each built around one command or idea. It targets general beginners, simulates git entirely in-browser (no real repos on a server), and is architected from day one to scale from core basics into collaboration and advanced sections.&#32;
 
 ## 1. Overview & Goals
 
-**What it is.** A browser-based, puzzle-style learning game called *Git Quest*. Each level is a small, self-contained puzzle: the player is given a starting repository state and a goal, and must reach that goal using a constrained set of git commands typed into an in-browser terminal-like input.
+**What it is.** A browser-based, puzzle-style learning game called *Git Sandbox*. Each level is a small, self-contained puzzle: the player is given a starting repository state and a goal, and must reach that goal using a constrained set of git commands typed into an in-browser terminal-like input.
 
 **Primary goal.** Teach the practical mental model of git and GitHub — not just command syntax, but *what is actually happening* to the commit graph, the working directory, the staging area, and remotes when a command runs.
 

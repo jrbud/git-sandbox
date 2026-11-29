@@ -2,11 +2,20 @@ import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 
 import { ThemeContext } from './themeContext'
 import { cssVariable, THEMES, TOKEN_NAMES, type ThemeName } from './tokens'
 
-const STORAGE_KEY = 'git-quest:theme'
+const STORAGE_KEY = 'git-sandbox:theme'
+/** Where the theme was saved before the project was renamed; moved to the new key on first load. */
+const LEGACY_STORAGE_KEY = 'git-quest:theme'
 
 function initialTheme(fallback: ThemeName): ThemeName {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY)
+    let saved = window.localStorage.getItem(STORAGE_KEY)
+    if (saved === null) {
+      saved = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+      if (saved !== null) {
+        window.localStorage.setItem(STORAGE_KEY, saved)
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY)
+      }
+    }
     if (saved === 'dark' || saved === 'light') return saved
   } catch {
     // Storage can be unavailable (private mode); the default theme is fine.

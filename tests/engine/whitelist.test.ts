@@ -57,7 +57,7 @@ describe('allowedCommands whitelist', () => {
   it('rejects an unsupported command differently from a non-whitelisted one', () => {
     const unsupported = error('git rebase main')
     expect(unsupported.kind).toBe('unsupported-command')
-    expect(unsupported.message).toBe("git: 'rebase' is not supported in Git Quest yet")
+    expect(unsupported.message).toBe("git: 'rebase' is not supported in Git Sandbox yet")
     const unknown = error('git fly')
     expect(unknown.kind).toBe('unknown-command')
     expect(error('git branch').kind).toBe('not-allowed')

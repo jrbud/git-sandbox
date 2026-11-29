@@ -66,7 +66,7 @@ export const remoteCommand: CommandDefinition = {
 
     throw new GitError(
       `error: unknown subcommand: \`${sub}'`,
-      'Git Quest supports git remote, git remote -v, git remote add and git remote remove.',
+      'Git Sandbox supports git remote, git remote -v, git remote add and git remote remove.',
       'usage',
     )
   },

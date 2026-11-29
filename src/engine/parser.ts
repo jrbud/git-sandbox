@@ -108,7 +108,7 @@ export function parseLine(input: string): ParsedLine {
     }
     if (tokens.length > operatorIndex + 2) {
       throw new GitError(
-        'bash: Git Quest supports one redirect at the end of a command',
+        'bash: Git Sandbox supports one redirect at the end of a command',
         'Write the output to a single file at the end, like: echo "hello" > notes.txt',
         'parse',
       )
@@ -143,7 +143,7 @@ export function toGitCommand(line: ParsedLine): ParsedCommand {
   }
   if (line.redirect) {
     throw new GitError(
-      `bash: Git Quest can't redirect git output to a file`,
+      `bash: Git Sandbox can't redirect git output to a file`,
       'Run the git command on its own, without > or >>.',
       'parse',
     )

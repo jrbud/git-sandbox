@@ -61,7 +61,9 @@ export function parseProgress(raw: unknown): Progress {
   return { version: 1, levels }
 }
 
-export const PROGRESS_STORAGE_KEY = 'git-quest:progress'
+export const PROGRESS_STORAGE_KEY = 'git-sandbox:progress'
+/** Where progress was saved before the project was renamed; moved to the new key on first load. */
+export const LEGACY_PROGRESS_STORAGE_KEY = 'git-quest:progress'
 
 /** Persists progress as JSON in browser storage. */
 export class LocalStorageProgressStore implements ProgressStore {
@@ -75,7 +77,14 @@ export class LocalStorageProgressStore implements ProgressStore {
 
   async load(): Promise<Progress> {
     try {
-      const text = this.storage.getItem(this.key)
+      let text = this.storage.getItem(this.key)
+      if (text === null && this.key === PROGRESS_STORAGE_KEY) {
+        text = this.storage.getItem(LEGACY_PROGRESS_STORAGE_KEY)
+        if (text !== null) {
+          this.storage.setItem(this.key, text)
+          this.storage.removeItem(LEGACY_PROGRESS_STORAGE_KEY)
+        }
+      }
       return text === null ? emptyProgress() : parseProgress(JSON.parse(text))
     } catch {
       // Unreadable or corrupt data: start fresh rather than break the game.
@@ -107,7 +116,7 @@ export class MemoryProgressStore implements ProgressStore {
 
 export function createDefaultProgressStore(): ProgressStore {
   try {
-    const probe = '__git-quest-probe__'
+    const probe = '__git-sandbox-probe__'
     window.localStorage.setItem(probe, probe)
     window.localStorage.removeItem(probe)
     return new LocalStorageProgressStore()

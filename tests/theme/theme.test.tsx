@@ -36,7 +36,7 @@ describe('theme toggle', () => {
     for (const [name, value] of Object.entries(THEMES.light)) {
       expect(cssVar(cssVariable(name as keyof typeof THEMES.light))).toBe(value)
     }
-    expect(window.localStorage.getItem('git-quest:theme')).toBe('light')
+    expect(window.localStorage.getItem('git-sandbox:theme')).toBe('light')
     await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
     expect(cssVar(cssVariable('bg'))).toBe(THEMES.dark.bg)
   })
@@ -65,5 +65,19 @@ describe.each(['dark', 'light'] as ThemeName[])('%s theme contrast', (name) => {
     for (const color of [t.lane0, t.lane1, t.lane2, t.lane3, t.lane4, t.lane5, t.focus]) {
       expect(contrastRatio(color, t.surface)).toBeGreaterThanOrEqual(3)
     }
+  })
+})
+
+describe('old storage keys from before the rename', () => {
+  it('keeps a theme saved under the old name', () => {
+    window.localStorage.setItem('git-quest:theme', 'light')
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    )
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(window.localStorage.getItem('git-sandbox:theme')).toBe('light')
+    expect(window.localStorage.getItem('git-quest:theme')).toBeNull()
   })
 })

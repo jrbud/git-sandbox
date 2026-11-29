@@ -3,6 +3,7 @@ import {
   emptyProgress,
   LocalStorageProgressStore,
   MemoryProgressStore,
+  LEGACY_PROGRESS_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
   recordCompletion,
   type ProgressStore,
@@ -78,5 +79,15 @@ describe('recordCompletion', () => {
     expect(p.levels.a.hintUsed).toBe(false)
     p = recordCompletion(p, 'a', { hintUsed: true })
     expect(p.levels.a.hintUsed).toBe(false)
+  })
+})
+
+describe('old storage keys from before the rename', () => {
+  it('moves progress saved under the old name to the new key', async () => {
+    const saved = recordCompletion(emptyProgress(), 'core.init.main', { hintUsed: false })
+    window.localStorage.setItem(LEGACY_PROGRESS_STORAGE_KEY, JSON.stringify(saved))
+    expect(await new LocalStorageProgressStore().load()).toEqual(saved)
+    expect(window.localStorage.getItem(PROGRESS_STORAGE_KEY)).toBe(JSON.stringify(saved))
+    expect(window.localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY)).toBeNull()
   })
 })

@@ -128,8 +128,8 @@ export const checkoutCommand: CommandDefinition = {
     const path = normalizePath(target)
     if (repo.workingDirectory.has(path) || repo.stagingArea.has(path)) {
       throw new GitError(
-        `error: 'git checkout ${target}' to restore a file is not supported in Git Quest`,
-        "git checkout can also throw away changes to a file, but that's not part of Git Quest yet. To switch branches, give a branch name.",
+        `error: 'git checkout ${target}' to restore a file is not supported in Git Sandbox`,
+        "git checkout can also throw away changes to a file, but that's not part of Git Sandbox yet. To switch branches, give a branch name.",
         'usage',
       )
     }

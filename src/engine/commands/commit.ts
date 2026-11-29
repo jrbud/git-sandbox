@@ -56,7 +56,7 @@ export const commitCommand: CommandDefinition = {
     if (message === '') {
       throw new GitError(
         'Aborting commit due to empty commit message.',
-        'Every commit needs a message. Git Quest has no text editor, so add one with -m, like: git commit -m "Describe your change"',
+        'Every commit needs a message. Git Sandbox has no text editor, so add one with -m, like: git commit -m "Describe your change"',
         'usage',
       )
     }

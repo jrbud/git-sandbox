@@ -109,7 +109,7 @@ export function mergeInto(world: World, theirs: CommitId, options: MergeOptions)
       [...conflicts, 'Automatic merge failed; fix conflicts and then commit the result.'].join(
         '\n',
       ),
-      'Both branches changed the same part of the same file, which is a merge conflict. Resolving conflicts is covered in the Collaboration section, so Git Quest stopped the merge and left everything as it was.',
+      'Both branches changed the same part of the same file, which is a merge conflict. Resolving conflicts is covered in the Collaboration section, so Git Sandbox stopped the merge and left everything as it was.',
     )
   }
 
@@ -151,7 +151,7 @@ export const mergeCommand: CommandDefinition = {
     }
     if (extra.length > 0) {
       throw new GitError(
-        'fatal: merging more than one branch at once is not supported in Git Quest',
+        'fatal: merging more than one branch at once is not supported in Git Sandbox',
         'Merge one branch at a time.',
         'usage',
       )

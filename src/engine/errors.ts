@@ -3,7 +3,7 @@ export type GitErrorKind =
   | 'parse'
   /** `git <verb>` where <verb> is not a git command at all. */
   | 'unknown-command'
-  /** A real git command that Git Quest does not simulate. */
+  /** A real git command that Git Sandbox does not simulate. */
   | 'unsupported-command'
   /** A supported command that the current level does not allow. */
   | 'not-allowed'

@@ -29,7 +29,7 @@ function checkPath(command: string, raw: string): string {
   if (path === '' || path.split('/').some((part) => part === '..' || part === '.git')) {
     throw shellError(
       `${command}: ${raw}: Permission denied`,
-      'In Git Quest you can only work with files inside the project folder.',
+      'In Git Sandbox you can only work with files inside the project folder.',
     )
   }
   return path
@@ -188,7 +188,7 @@ export function executeShellCommand(
 ): { world: World; output: string } {
   if (redirect && !command.allowsRedirect) {
     throw shellError(
-      `bash: Git Quest only supports > and >> with echo`,
+      `bash: Git Sandbox only supports > and >> with echo`,
       'Use echo to write text into a file, like: echo "hello" > notes.txt',
     )
   }

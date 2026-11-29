@@ -1,4 +1,4 @@
-# Git Quest
+# Git Sandbox
 
 A browser-based puzzle game that teaches Git and GitHub, one command at a time.
 Each level gives you a starting repository and a goal; you reach it by typing real git

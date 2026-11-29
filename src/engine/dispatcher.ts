@@ -41,7 +41,7 @@ function editDistance(a: string, b: string): number {
 function unknownCommandError(verb: string): GitError {
   if (UNSIMULATED_GIT_COMMANDS.has(verb)) {
     return new GitError(
-      `git: '${verb}' is not supported in Git Quest yet`,
+      `git: '${verb}' is not supported in Git Sandbox yet`,
       `'git ${verb}' is a real command, but the game doesn't simulate it yet.`,
       'unsupported-command',
     )

@@ -43,7 +43,7 @@ export const commandRegistry: ReadonlyMap<string, CommandDefinition> = new Map(
   COMMANDS.map((command) => [command.name, command]),
 )
 
-/** Real git commands that Git Quest does not simulate (yet), so they get a friendlier error. */
+/** Real git commands that Git Sandbox does not simulate (yet), so they get a friendlier error. */
 export const UNSIMULATED_GIT_COMMANDS: ReadonlySet<string> = new Set([
   'am',
   'apply',
